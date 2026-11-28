@@ -99,11 +99,11 @@ export default function Dashboard() {
               <div>
                 <div className="text-[13px] font-semibold tracking-wide text-muted uppercase">Operating mode</div>
                 <div className="text-sm text-muted">
-                  {snap.mode === "rule" ? "Gateway rules drive actuators; manual override wins." : snap.mode === "manual" ? "Rules paused. Only manual commands act." : "Advisory only."}
+                  {snap.mode === "manual" ? "Only manual commands act." : "Advisory only."}
                 </div>
               </div>
               <div role="radiogroup" aria-label="Operating mode" className="flex rounded-lg border border-line bg-panel2 p-0.5">
-                {(["manual", "rule", "ml"] as OperatingMode[]).map((m) => (
+                {(["manual", "ml"] as OperatingMode[]).map((m) => (
                   <button
                     key={m}
                     role="radio"
@@ -115,7 +115,7 @@ export default function Dashboard() {
                       snap.mode === m ? "bg-accent text-white dark:text-black" : "text-muted enabled:hover:text-fg disabled:opacity-50"
                     }`}
                   >
-                    {m === "ml" ? "ML (advisory)" : m === "rule" ? "Rule-based" : "Manual"}
+                    {m === "ml" ? "ML (advisory)" : "Manual"}
                   </button>
                 ))}
               </div>

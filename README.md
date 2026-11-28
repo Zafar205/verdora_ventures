@@ -26,7 +26,7 @@ manual override that beats rules). The UI only talks to the `/api/*` routes.
 | `GET /api/state` | Full snapshot (readings, actuators, alerts, audit, permissions) |
 | `GET /api/history?node=AER-01&metric=temp` | Last 30 min for the 3 stations |
 | `POST /api/commands` | `{actuator, action: "on" \| "off" \| "auto"}` |
-| `POST /api/mode` | `{mode: "manual" \| "rule"}` (admin only; ML is advisory and disabled) |
+| `POST /api/mode` | `{mode: "manual"}` (admin only; ML is advisory and disabled) |
 | `POST /api/profile` | `{shed, metric, min, max}` crop-profile limits |
 | `POST /api/alerts` | `{id}` acknowledge |
 

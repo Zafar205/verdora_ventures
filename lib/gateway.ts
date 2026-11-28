@@ -77,7 +77,7 @@ function init(): Store {
   const st: Store = {
     t: now - HISTORY_LEN * STEP_MS,
     boot: now,
-    mode: "rule",
+    mode: "manual",
     shed: { aeroponic: start(), hydroponic: start() },
     readings: {},
     history: Object.fromEntries(SENSORS.map((x) => [x.key, []])),
