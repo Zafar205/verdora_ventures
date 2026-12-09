@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Sustain Agro Control",
-  description: "Live sensor monitoring and actuator control for the Sustain Agro greenhouse",
+  description: "Live sensor monitoring and actuator control for the Greenhouse",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
