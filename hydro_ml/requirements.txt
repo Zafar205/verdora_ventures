@@ -1,0 +1,15 @@
+# macOS: run "brew install libomp" first, XGBoost needs it (see README.md)
+pandas==3.1.2
+numpy==2.5.5
+xgboost==3.4.1
+scikit-learn==1.9.1
+shap==0.54.1
+fastapi==0.165.2
+uvicorn==0.56.0
+scipy==1.18.1
+openpyxl==3.1.5
+matplotlib==3.11.2
+pyarrow==26.0.1
+pdfplumber==0.11.11
+httpx==0.29.0
+streamlit==1.68.0

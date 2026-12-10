@@ -1,0 +1,142 @@
+XGBoost available
+
+air_temperature_c +60 min: train 120,123, val 25,827, test 26,520, refit 146,046
+  ridge: {'alpha': 1000}, validation gain agc4 +12.2%, synthetic_v2 +31.6%
+  random_forest: {'min_samples_leaf': 10}, validation gain agc4 +28.7%, synthetic_v2 +40.7%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 +32.7%, synthetic_v2 +43.4%
+  xgboost: {'max_depth': 7}, validation gain agc4 +33.2%, synthetic_v2 +43.3%
+  served: {'agc4': 'xgboost', 'synthetic_v2': 'hist_gb'}
+  left out agrifusion
+  left out ideas
+  left out mugrow
+  left out reference
+  left out tomatonuts
+  left out trigger
+
+relative_humidity_pct +60 min: train 120,123, val 25,827, test 26,520, refit 146,046
+  ridge: {'alpha': 1000}, validation gain agc4 +4.2%, synthetic_v2 +8.5%
+  random_forest: {'min_samples_leaf': 10}, validation gain agc4 +22.2%, synthetic_v2 +13.4%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 +27.2%, synthetic_v2 +19.0%
+  xgboost: {'max_depth': 7}, validation gain agc4 +27.2%, synthetic_v2 +18.3%
+  served: {'agc4': 'xgboost', 'synthetic_v2': 'hist_gb'}
+  left out agrifusion
+  left out ideas
+  left out mugrow
+  left out reference
+  left out tomatonuts
+  left out trigger
+
+co2_ppm +60 min: train 120,123, val 25,827, test 26,520, refit 146,046
+  ridge: {'alpha': 1000}, validation gain agc4 -3.1%, synthetic_v2 +4.1%
+  random_forest: {'min_samples_leaf': 10}, validation gain agc4 +17.0%, synthetic_v2 +20.3%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 +20.1%, synthetic_v2 +24.5%
+  xgboost: {'max_depth': 7}, validation gain agc4 +21.3%, synthetic_v2 +24.5%
+  served: {'agc4': 'xgboost', 'synthetic_v2': 'xgboost'}
+  left out agrifusion
+  left out ideas
+  left out mugrow
+  left out reference
+  left out tomatonuts
+  left out trigger
+
+ppfd +60 min: train 120,123, val 25,827, test 26,520, refit 146,046
+  ridge: {'alpha': 1000}, validation gain agc4 -22.9%, synthetic_v2 +3.6%
+  random_forest: {'min_samples_leaf': 10}, validation gain agc4 +1.8%, synthetic_v2 +60.6%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 +13.4%, synthetic_v2 +61.6%
+  xgboost: {'max_depth': 7}, validation gain agc4 +12.5%, synthetic_v2 +59.1%
+  served: {'agc4': 'hist_gb', 'synthetic_v2': 'hist_gb'}
+  left out agrifusion
+  left out ideas
+  left out mugrow
+  left out reference
+  left out tomatonuts
+  left out trigger
+
+ph +60 min: train 81,875, val 16,841, test 18,088, refit 98,776
+  ridge: {'alpha': 10}, validation gain agc4 -14.6%, synthetic_v2 +13.0%
+  random_forest: {'min_samples_leaf': 50}, validation gain agc4 -19.2%, synthetic_v2 +19.5%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 -0.6%, synthetic_v2 +20.6%
+  xgboost: {'max_depth': 7}, validation gain agc4 +13.8%, synthetic_v2 +20.8%
+  served: {'agc4': 'xgboost', 'synthetic_v2': 'xgboost'}
+  left out agrifusion
+  left out mugrow
+
+ec_ms_cm +60 min: train 81,872, val 16,855, test 18,108, refit 98,775
+  ridge: {'alpha': 10}, validation gain agc4 +4.2%, synthetic_v2 +7.7%
+  random_forest: {'min_samples_leaf': 50}, validation gain agc4 +8.8%, synthetic_v2 +15.5%
+  hist_gb: {'max_leaf_nodes': 63}, validation gain agc4 +10.7%, synthetic_v2 +23.7%
+  xgboost: {'max_depth': 7}, validation gain agc4 +6.9%, synthetic_v2 +23.2%
+  served: {'agc4': 'hist_gb', 'synthetic_v2': 'hist_gb'}
+  left out agrifusion
+  left out mugrow
+
+water_temperature_c +60 min: train 52,159, val 10,522, test 11,748, refit 62,717
+  ridge: {'alpha': 10}, validation gain synthetic_v2 +42.2%
+  random_forest: {'min_samples_leaf': 10}, validation gain synthetic_v2 +37.5%
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/_utils.py", line 109, in __call__
+    return self.func(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/utils/parallel.py", line 184, in __call__
+    return self.function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/ensemble/_hist_gradient_boosting/binning.py", line 82, in _find_binning_thresholds
+    bin_thresholds = sliding_window_view(distinct_values, 2).mean(axis=1)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py", line 439, in sliding_window_view
+    raise ValueError(
+ValueError: window shape cannot be larger than input array shape
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/src/train_forecasters.py", line 278, in <module>
+    main()
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/src/train_forecasters.py", line 236, in main
+    chosen = choose_settings(X, y, rows, df["source"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/src/train_forecasters.py", line 120, in choose_settings
+    fitted = clone(model).fit(X.loc[rows["train"]], y[rows["train"]])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/base.py", line 1403, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py", line 603, in fit
+    X_binned_train = self._bin_data(
+                     ^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py", line 1122, in _bin_data
+    X_binned = self._bin_mapper.fit_transform(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/utils/_set_output.py", line 327, in wrapped
+    data_to_wrap = f(self, X, *args, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/base.py", line 969, in fit_transform
+    return self.fit(X, **fit_params).transform(X)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/ensemble/_hist_gradient_boosting/binning.py", line 287, in fit
+    non_cat_thresholds = Parallel(n_jobs=self.n_threads, backend="threading")(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/sklearn/utils/parallel.py", line 91, in __call__
+    return super().__call__(iterable_with_config_and_warning_filters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ammardagha/Desktop/FYP/hydro_ml/.venv/lib/python3.12/site-packages/joblib/parallel.py", line 795, in _return_or_raise
+    raise self._result
+ValueError: window shape cannot be larger than input array shape

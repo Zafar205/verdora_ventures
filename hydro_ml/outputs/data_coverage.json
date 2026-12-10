@@ -1,0 +1,381 @@
+{
+ "sources": [
+  {
+   "source": "AGC2_2019_Netherlands",
+   "crop": "tomato",
+   "system": "greenhouse, substrate (2nd Autonomous Greenhouse Challenge)",
+   "country": "Netherlands",
+   "interval_min": 5,
+   "rows": 47726,
+   "n_series": 1,
+   "start": "2019-12-15T23:00:00+00:00",
+   "end": "2020-05-29T22:55:00+00:00",
+   "ph_ec_kind": "drain",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": false,
+    "ph": false,
+    "ec_ms_cm": false,
+    "water_temperature_c": false,
+    "drain_ec_ms_cm": true,
+    "drain_ph": true
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 100.0,
+    "ph": 100.0,
+    "ec_ms_cm": 100.0,
+    "water_temperature_c": 100.0,
+    "drain_ec_ms_cm": 0.3,
+    "drain_ph": 8.5
+   }
+  },
+  {
+   "source": "GreenhouseData_2020_Mexico",
+   "crop": "capsicum",
+   "system": "greenhouse, climate sensors only",
+   "country": "Mexico",
+   "interval_min": 5,
+   "rows": 69179,
+   "n_series": 1,
+   "start": "2020-07-13T01:50:00+00:00",
+   "end": "2021-06-24T21:25:00+00:00",
+   "ph_ec_kind": "none",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": false,
+    "ppfd": false,
+    "ph": false,
+    "ec_ms_cm": false,
+    "water_temperature_c": false,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 100.0,
+    "ppfd": 100.0,
+    "ph": 100.0,
+    "ec_ms_cm": 100.0,
+    "water_temperature_c": 100.0,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "HydroGrowNet_2024_Egypt",
+   "crop": "lettuce",
+   "system": "hydroponic, 36 series of daily readings",
+   "country": "Egypt",
+   "interval_min": 1440,
+   "rows": 768,
+   "n_series": 36,
+   "start": "2024-03-10T00:00:00+00:00",
+   "end": "2024-06-18T00:00:00+00:00",
+   "ph_ec_kind": "reservoir",
+   "used_for": "reference",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": false,
+    "ph": true,
+    "ec_ms_cm": true,
+    "water_temperature_c": true,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 100.0,
+    "ph": 0.1,
+    "ec_ms_cm": 0.1,
+    "water_temperature_c": 0.0,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "Pompeo_2022_US",
+   "crop": "lettuce",
+   "system": "hydroponic (reservoir), US research greenhouse, 4 trials x 4 reps",
+   "country": "US",
+   "interval_min": 15,
+   "rows": 41154,
+   "n_series": 16,
+   "start": "2022-03-03T18:15:00+00:00",
+   "end": "2022-09-27T21:15:00+00:00",
+   "ph_ec_kind": "reservoir",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": false,
+    "ph": true,
+    "ec_ms_cm": true,
+    "water_temperature_c": true,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 100.0,
+    "ph": 0.0,
+    "ec_ms_cm": 0.1,
+    "water_temperature_c": 0.0,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "agc4",
+   "crop": "tomato",
+   "system": "greenhouse, substrate, 6 compartments (4th Autonomous Greenhouse Challenge)",
+   "country": "Netherlands",
+   "interval_min": 5,
+   "rows": 129884,
+   "n_series": 6,
+   "start": "2024-09-02T22:05:00+00:00",
+   "end": "2024-11-21T11:00:00+00:00",
+   "ph_ec_kind": "drain",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": true,
+    "ph": false,
+    "ec_ms_cm": false,
+    "water_temperature_c": false,
+    "drain_ec_ms_cm": true,
+    "drain_ph": true
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 0.0,
+    "ph": 100.0,
+    "ec_ms_cm": 100.0,
+    "water_temperature_c": 100.0,
+    "drain_ec_ms_cm": 67.2,
+    "drain_ph": 67.2
+   }
+  },
+  {
+   "source": "cherrytomato_sensor_2024",
+   "crop": "cherry_tomato",
+   "system": "single pot sensor (temperature, lux, soil moisture, soil EC)",
+   "country": "Thailand (UTC+7)",
+   "interval_min": 5,
+   "rows": 2711,
+   "n_series": 1,
+   "start": "2024-04-29T17:00:00+00:00",
+   "end": "2024-07-21T10:50:00+00:00",
+   "ph_ec_kind": "none",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": false,
+    "co2_ppm": false,
+    "ppfd": false,
+    "ph": false,
+    "ec_ms_cm": false,
+    "water_temperature_c": false,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 100.0,
+    "co2_ppm": 100.0,
+    "ppfd": 100.0,
+    "ph": 100.0,
+    "ec_ms_cm": 100.0,
+    "water_temperature_c": 100.0,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "synthetic_v1",
+   "crop": "tomato, capsicum",
+   "system": "simulated hydroponic",
+   "country": "-",
+   "interval_min": 60,
+   "rows": 10450,
+   "n_series": 4,
+   "start": "2026-01-01T00:00:00+00:00",
+   "end": "2026-08-17T20:00:00+00:00",
+   "ph_ec_kind": "reservoir",
+   "used_for": "reference",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": true,
+    "ph": true,
+    "ec_ms_cm": true,
+    "water_temperature_c": true,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.4,
+    "relative_humidity_pct": 0.5,
+    "co2_ppm": 0.5,
+    "ppfd": 0.6,
+    "ph": 0.4,
+    "ec_ms_cm": 0.6,
+    "water_temperature_c": 0.4,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "synthetic_v2",
+   "crop": "cherry_tomato, capsicum, iceberg_lettuce",
+   "system": "simulated Thatta sheds (hydroponic, aeroponic)",
+   "country": "Pakistan (simulated)",
+   "interval_min": 5,
+   "rows": 79708,
+   "n_series": 3,
+   "start": "2025-01-14T19:00:00+00:00",
+   "end": "2025-05-03T18:55:00+00:00",
+   "ph_ec_kind": "reservoir",
+   "used_for": "train",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": true,
+    "ph": true,
+    "ec_ms_cm": true,
+    "water_temperature_c": true,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 0.0,
+    "ph": 0.2,
+    "ec_ms_cm": 0.2,
+    "water_temperature_c": 0.1,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  },
+  {
+   "source": "verdora_lettuce",
+   "crop": "iceberg_lettuce",
+   "system": "Verdora record (confidential)",
+   "country": "Pakistan",
+   "interval_min": 1440,
+   "rows": 60,
+   "n_series": 1,
+   "start": "2024-01-15T00:00:00+00:00",
+   "end": "2024-03-14T00:00:00+00:00",
+   "ph_ec_kind": "reservoir",
+   "used_for": "reference",
+   "fields": {
+    "air_temperature_c": true,
+    "relative_humidity_pct": true,
+    "co2_ppm": true,
+    "ppfd": true,
+    "ph": true,
+    "ec_ms_cm": true,
+    "water_temperature_c": true,
+    "drain_ec_ms_cm": false,
+    "drain_ph": false
+   },
+   "missing_pct": {
+    "air_temperature_c": 0.0,
+    "relative_humidity_pct": 0.0,
+    "co2_ppm": 0.0,
+    "ppfd": 0.0,
+    "ph": 0.0,
+    "ec_ms_cm": 0.0,
+    "water_temperature_c": 0.0,
+    "drain_ec_ms_cm": 100.0,
+    "drain_ph": 100.0
+   }
+  }
+ ],
+ "files_considered": [
+  {
+   "file": "autonomous_greenhouse_challenge4_timeseries.zip",
+   "source": "agc4",
+   "used": true,
+   "reason": "real 5-min greenhouse climate; training"
+  },
+  {
+   "file": "combined_crops_partial_telemetry.csv",
+   "source": "Pompeo_2022_US, GreenhouseData_2020_Mexico, AGC2_2019_Netherlands, HydroGrowNet_2024_Egypt",
+   "used": true,
+   "reason": "partner file; Pompeo, Mexico and AGC2 train, Egypt is daily so reference only"
+  },
+  {
+   "file": "cherrytomato.csv",
+   "source": "cherrytomato_sensor_2024",
+   "used": true,
+   "reason": "pot sensor, 5 min, about 9 days plus a few in July; only temperature maps (light is lux, conductivity is soil EC)"
+  },
+  {
+   "file": "SustainAgro_ML 2/data/SustainAgro_Hydroponics_Raw.csv",
+   "source": "synthetic_v1",
+   "used": false,
+   "reason": "hourly synthetic; kept for reference, not trained on (see DATASETS.md note 7)"
+  },
+  {
+   "file": "Ice Berg Lettuce crop Cycle Data.pdf",
+   "source": "verdora_lettuce",
+   "used": false,
+   "reason": "60 daily averages, confidential; reference for ranges"
+  },
+  {
+   "file": "Basic crops Requirements.xlsx",
+   "source": "crop_profiles.csv",
+   "used": true,
+   "reason": "target ranges per crop and stage (limits, setpoints), not measurements"
+  },
+  {
+   "file": "SustainAgro_ML 2/data/Basic crops Requirements.xlsx",
+   "source": null,
+   "used": false,
+   "reason": "copy of Basic crops Requirements.xlsx"
+  },
+  {
+   "file": "SustainAgro_ML/SustainAgro_CherryTomato_Synthetic.csv",
+   "source": null,
+   "used": false,
+   "reason": "5,000 synthetic rows with no timestamps (air temp, humidity, lux, pH, EC, water requirement): cannot be used for time forecasting; reference only"
+  },
+  {
+   "file": "SustainAgro_ML 2/outputs/*.csv (8 files)",
+   "source": null,
+   "used": false,
+   "reason": "results of the earlier notebook (model scores, predictions, cleaned copy of synthetic_v1), not data"
+  },
+  {
+   "file": "data/raw/live/*",
+   "source": "verdora_live",
+   "used": true,
+   "reason": "real-time Verdora sensor exports, when present"
+  }
+ ]
+}

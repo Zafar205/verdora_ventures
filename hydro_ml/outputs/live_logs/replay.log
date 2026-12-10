@@ -1,0 +1,72 @@
+service: {'status': 'ok', 'models_loaded': 13, 'sources': ['agc4', 'synthetic_v2']}
+local time         temp now>1h (set)   RH   CO2 light | row1 pH/EC | row2 pH/EC | ms | notes
+2025-04-22 07:00  25.1 > 25.8 (25.0)   75   436   281 |     6.21/2.79 |     6.28/2.19 | 277 | 
+2025-04-22 07:05  26.5 > 26.1 (25.0)   68   418   284 |     6.22/2.75 |     6.22/2.19 | 248 | 
+2025-04-22 07:10  25.9 > 25.7 (25.0)   71   423   292 |     6.18/2.71 |     6.21/2.20 | 226 | 
+2025-04-22 07:15  25.3 > 25.8 (25.0)   75   432   284 |     6.22/2.67 |     6.21/2.19 | 341 | 
+2025-04-22 07:20  25.1 > 25.8 (25.0)   76   429   271 |     6.32/2.62 |     6.27/2.24 | 232 | 
+2025-04-22 07:25  26.5 > 26.2 (25.0)   68   422   260 |     6.36/2.57 |     6.24/2.22 | 227 | 
+2025-04-22 07:30  25.6 > 25.9 (25.0)   73   405   295 |     6.35/2.55 |     6.27/2.17 | 222 | 
+2025-04-22 07:35  25.6 > 26.1 (25.0)   74   406   334 |     6.34/2.53 |     6.27/2.19 | 373 | 
+2025-04-22 07:40  25.4 > 26.3 (25.0)   75   399   353 |     6.32/2.55 |     6.26/2.20 | 472 | 
+2025-04-22 07:45  25.5 > 26.3 (25.0)   75   414   361 |     6.30/2.53 |     6.22/2.25 | 366 | 
+2025-04-22 07:50  25.3 > 26.3 (25.0)   76   418   350 |     6.41/2.54 |     6.24/2.21 | 398 | 
+2025-04-22 07:55  25.5 > 26.5 (25.0)   76   421   349 |     6.35/2.53 |     6.24/2.20 | 317 | 
+    advice: Lower air temperature from 25.5 to 25.0 °C. Lower humidity from 76 to 68%. Raise CO2 from 421 to 700 ppm. Raise light from 349 to 462 µmol/m²/s.
+2025-04-22 08:00  25.7 > 26.5 (25.0)   74   424   391 |     6.32/2.50 |     6.26/2.22 | 491 | 
+2025-04-22 08:05  25.8 > 26.7 (25.0)   74   413   382 |     6.32/2.52 |     6.26/2.17 | 215 | 
+2025-04-22 08:10  25.5 > 26.6 (25.0)   74   423   370 |     6.35/2.50 |     6.30/2.21 | 186 | 
+2025-04-22 08:15  25.7 > 26.5 (25.0)   74   432   434 |     6.35/2.54 |     6.29/2.23 | 209 | 
+2025-04-22 08:20  25.7 > 26.6 (25.0)   74   451   401 |     6.34/2.52 |     6.22/2.21 | 236 | 
+2025-04-22 08:25  25.8 > 26.6 (25.0)   73   421   407 |     6.31/2.56 |     6.25/2.23 | 210 | 
+2025-04-22 08:30  25.8 > 26.6 (25.0)   72   403   466 |     6.32/2.52 |     6.33/2.19 | 197 | 
+2025-04-22 08:35  26.0 > 26.8 (25.0)   73   429   432 |     6.37/2.56 |     6.29/2.18 | 225 | 
+--- section 2 (row2) switched to iceberg_lettuce, vegetative ---
+2025-04-22 08:40  25.8 > 26.7 (22.0)   73   406   429 |     6.35/2.53 |     6.25/2.21 | 156 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 08:45  25.8 > 26.5 (22.0)   72   431   437 |     6.35/2.54 |     6.26/2.26 | 205 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 08:50  25.7 > 26.5 (22.0)   73   416   462 |     6.40/2.56 |     6.28/2.21 | 251 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 08:55  25.7 > 26.4 (22.0)   72   414   478 |     6.34/2.54 |     6.26/2.23 | 297 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+    advice: Lower air temperature from 25.7 to 22.0 °C. Lower humidity from 72 to 71%. Raise CO2 from 414 to 700 ppm. Lower light from 478 to 400 µmol/m²/s.
+    temperature forecasts so far: error 0.31 °C vs 0.44 °C for 'no change' (12 checked)
+2025-04-22 09:00  25.9 > 26.7 (22.0)   73   414   490 |     6.32/2.55 |     6.32/2.20 | 193 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:05  26.1 > 26.8 (22.0)   72   406   484 |     6.35/2.53 |     6.30/2.24 | 190 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:10  25.9 > 26.6 (22.0)   72   395   528 |     6.33/2.57 |     6.25/2.23 | 167 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:15  26.1 > 26.8 (22.0)   72   418   559 |     6.36/2.53 |     6.31/2.22 | 219 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:20  26.5 > 27.2 (22.0)   71   399   569 |     6.40/2.54 |     6.29/2.26 | 245 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:25  26.6 > 27.2 (22.0)   71   419   549 |     6.39/2.54 |     6.31/2.17 | 295 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:30  26.7 > 27.3 (22.0)   72   381   567 |     6.36/2.54 |     6.34/2.22 | 175 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:35  26.7 > 27.4 (22.0)   72   403   591 |     6.40/2.58 |     6.34/2.18 | 193 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:40  26.9 > 27.5 (22.0)   72   406   583 |     6.35/2.53 |     6.38/2.10 | 205 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:45  27.0 > 27.5 (22.0)   70   419   588 |     6.35/2.58 |     6.40/2.11 | 197 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:50  27.1 > 27.6 (22.0)   70   399   461 |     6.34/2.55 |     6.48/2.08 | 235 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 09:55  26.9 > 27.4 (22.0)   70   421   501 |     6.34/2.55 |     6.43/2.01 | 312 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+    advice: Lower air temperature from 26.9 to 22.0 °C. Keep humidity at 70%. Raise CO2 from 421 to 700 ppm. Lower light from 501 to 400 µmol/m²/s.
+    temperature forecasts so far: error 0.34 °C vs 0.61 °C for 'no change' (24 checked)
+2025-04-22 10:00  26.7 > 27.3 (22.0)   71   428   528 |     6.37/2.55 |     6.52/1.97 | 166 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:05  27.0 > 27.4 (22.0)   69   409   516 |     6.38/2.56 |     6.48/1.99 | 194 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:10  26.9 > 27.4 (22.0)   70   399   518 |     6.35/2.59 |     6.39/2.04 | 214 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:15  27.1 > 27.5 (22.0)   71   416   526 |     6.34/2.59 |     6.36/2.09 | 187 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:20  27.2 > 27.6 (22.0)   69   407   572 |     6.38/2.56 |     6.33/2.13 | 167 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:25  27.2 > 27.6 (22.0)   71   427   529 |     6.38/2.58 |     6.29/2.12 | 232 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:30  27.0 > 27.4 (22.0)   69   412   560 |     6.31/2.56 |     6.28/2.19 | 174 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:35  27.3 > 27.8 (22.0)   70   405   632 |     6.38/2.57 |     6.27/2.22 | 308 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:40  27.3 > 27.8 (22.0)   70   417   585 |     6.35/2.59 |     6.24/2.21 | 177 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:45  27.7 > 28.2 (22.0)   69   410   626 |     6.37/2.57 |     6.27/2.22 | 182 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:50  27.9 > 28.4 (22.0)   69   400   614 |     6.33/2.62 |     6.28/2.26 | 183 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 10:55  27.6 > 28.2 (22.0)   69   384   652 |     6.42/2.59 |     6.34/2.25 | 205 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+    advice: Lower air temperature from 27.6 to 22.0 °C. Keep humidity at 69%. Raise CO2 from 384 to 700 ppm. Lower light from 652 to 400 µmol/m²/s.
+    temperature forecasts so far: error 0.28 °C vs 0.64 °C for 'no change' (36 checked)
+2025-04-22 11:00  27.9 > 28.4 (22.0)   68   376   384 |     6.39/2.56 |     6.29/2.26 | 183 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:05  27.9 > 28.4 (22.0)   69   418   574 |     6.41/2.63 |     6.29/2.24 | 352 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:10  27.9 > 28.4 (22.0)   68   411   618 |     6.39/2.59 |     6.28/2.23 | 187 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:15  27.8 > 28.2 (22.0)   69   423   523 |     6.37/2.61 |     6.28/2.24 | 214 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:20  27.6 > 28.0 (22.0)   69   433   543 |     6.35/2.57 |     6.29/2.23 | 242 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:25  27.5 > 28.0 (22.0)   69   424   671 |     6.39/2.60 |     6.32/2.24 | 359 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:30  27.8 > 28.1 (22.0)   68   404   368 |     6.39/2.58 |     6.31/2.24 | 183 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:35  28.0 > 28.3 (22.0)   68   407   525 |     6.39/2.60 |     6.30/2.23 | 182 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:40  27.8 > 28.1 (22.0)   69   423   566 |     6.34/2.65 |     6.29/2.27 | 181 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:45  28.0 > 28.4 (22.0)   69   430   562 |     6.35/2.63 |     6.23/2.25 | 180 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:50  28.1 > 28.6 (22.0)   70   424   741 |     6.38/2.59 |     6.29/2.24 | 178 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+2025-04-22 11:55  28.3 > 28.6 (22.0)   68   400   554 |     6.39/2.60 |     6.31/2.25 | 170 | INCOMPATIBLE: air temperature; INCOMPATIBLE: light
+    advice: Lower air temperature from 28.3 to 22.0 °C. Keep humidity at 68%. Raise CO2 from 400 to 700 ppm. Lower light from 554 to 400 µmol/m²/s.
+    temperature forecasts so far: error 0.28 °C vs 0.64 °C for 'no change' (48 checked)

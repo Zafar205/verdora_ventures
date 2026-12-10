@@ -1,0 +1,11 @@
+file,source,used,reason
+autonomous_greenhouse_challenge4_timeseries.zip,agc4,True,real 5-min greenhouse climate; training
+combined_crops_partial_telemetry.csv,"Pompeo_2022_US, GreenhouseData_2020_Mexico, AGC2_2019_Netherlands, HydroGrowNet_2024_Egypt",True,"partner file; Pompeo, Mexico and AGC2 train, Egypt is daily so reference only"
+cherrytomato.csv,cherrytomato_sensor_2024,True,"pot sensor, 5 min, about 9 days plus a few in July; only temperature maps (light is lux, conductivity is soil EC)"
+SustainAgro_ML 2/data/SustainAgro_Hydroponics_Raw.csv,synthetic_v1,False,"hourly synthetic; kept for reference, not trained on (see DATASETS.md note 7)"
+Ice Berg Lettuce crop Cycle Data.pdf,verdora_lettuce,False,"60 daily averages, confidential; reference for ranges"
+Basic crops Requirements.xlsx,crop_profiles.csv,True,"target ranges per crop and stage (limits, setpoints), not measurements"
+SustainAgro_ML 2/data/Basic crops Requirements.xlsx,,False,copy of Basic crops Requirements.xlsx
+SustainAgro_ML/SustainAgro_CherryTomato_Synthetic.csv,,False,"5,000 synthetic rows with no timestamps (air temp, humidity, lux, pH, EC, water requirement): cannot be used for time forecasting; reference only"
+SustainAgro_ML 2/outputs/*.csv (8 files),,False,"results of the earlier notebook (model scores, predictions, cleaned copy of synthetic_v1), not data"
+data/raw/live/*,verdora_live,True,"real-time Verdora sensor exports, when present"

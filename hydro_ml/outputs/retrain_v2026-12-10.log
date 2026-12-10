@@ -1,0 +1,188 @@
+rows per source: {'agc4': 129884, 'synthetic_v2': 79708, 'GreenhouseData_2020_Mexico': 69179, 'AGC2_2019_Netherlands': 47726, 'Pompeo_2022_US': 41154, 'cherrytomato_sensor_2024': 2711}
+
+air_temperature_c +60 min: train 228,159, val 48,548, test 49,000, refit 276,879
+  ridge: {'alpha': 1000}, validation AGC2_2019_Netherlands +22.5%, GreenhouseData_2020_Mexico +48.2%, Pompeo_2022_US -62.4%, agc4 -10.7%, synthetic_v2 +5.9%
+  random_forest: {'min_samples_leaf': 10}, validation AGC2_2019_Netherlands +48.3%, GreenhouseData_2020_Mexico +73.7%, Pompeo_2022_US +87.1%, agc4 +29.0%, synthetic_v2 +41.4%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands +45.3%, GreenhouseData_2020_Mexico +74.0%, Pompeo_2022_US +84.1%, agc4 +32.1%, synthetic_v2 +40.5%
+  xgboost: {'max_depth': 7}, validation AGC2_2019_Netherlands +44.5%, GreenhouseData_2020_Mexico +71.9%, Pompeo_2022_US +76.4%, agc4 +32.7%, synthetic_v2 +40.8%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.9} -> keep
+  check GreenhouseData_2020_Mexico: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -1.6, 'pompeo_leave_one_trial_out': 0.0} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -1.2, 'pompeo_leave_one_trial_out': 1.7} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+relative_humidity_pct +60 min: train 225,630, val 48,548, test 48,988, refit 274,350
+  ridge: {'alpha': 1000}, validation AGC2_2019_Netherlands +10.7%, GreenhouseData_2020_Mexico +37.0%, Pompeo_2022_US -32.4%, agc4 -0.1%, synthetic_v2 +6.4%
+  random_forest: {'min_samples_leaf': 10}, validation AGC2_2019_Netherlands +17.8%, GreenhouseData_2020_Mexico +48.1%, Pompeo_2022_US +70.2%, agc4 +23.4%, synthetic_v2 +14.9%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands +16.3%, GreenhouseData_2020_Mexico +50.6%, Pompeo_2022_US +62.4%, agc4 +26.3%, synthetic_v2 +16.1%
+  xgboost: {'max_depth': 7}, validation AGC2_2019_Netherlands +17.4%, GreenhouseData_2020_Mexico +51.6%, Pompeo_2022_US +55.2%, agc4 +27.2%, synthetic_v2 +17.4%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.4} -> keep
+  check GreenhouseData_2020_Mexico: removing it changes held-out gain by {'agc4_leave_one_compartment_out': 0.5, 'pompeo_leave_one_trial_out': -0.9} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.3, 'pompeo_leave_one_trial_out': -0.7} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+co2_ppm +60 min: train 183,552, val 38,682, test 38,124, refit 222,406
+  ridge: {'alpha': 1000}, validation AGC2_2019_Netherlands +1.5%, Pompeo_2022_US +1.3%, agc4 -2.4%, synthetic_v2 -0.5%
+  random_forest: {'min_samples_leaf': 10}, validation AGC2_2019_Netherlands +14.7%, Pompeo_2022_US +14.2%, agc4 +19.0%, synthetic_v2 +17.6%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands +14.3%, Pompeo_2022_US +25.6%, agc4 +22.3%, synthetic_v2 +24.5%
+  xgboost: {'max_depth': 7}, validation AGC2_2019_Netherlands +13.9%, Pompeo_2022_US +24.4%, agc4 +21.9%, synthetic_v2 +22.9%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.3} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.2, 'pompeo_leave_one_trial_out': 0.1} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+ppfd +60 min: train 120,123, val 25,827, test 26,520, refit 146,046
+  ridge: {'alpha': 1000}, validation agc4 -22.9%, synthetic_v2 +3.6%
+  random_forest: {'min_samples_leaf': 10}, validation agc4 +1.8%, synthetic_v2 +60.6%
+  hist_gb: {'max_leaf_nodes': 63}, validation agc4 +13.4%, synthetic_v2 +61.6%
+  xgboost: {'max_depth': 7}, validation agc4 +12.5%, synthetic_v2 +59.1%
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+ph +60 min: train 144,578, val 29,696, test 25,980, refit 174,410
+  ridge: {'alpha': 10}, validation AGC2_2019_Netherlands -63.6%, Pompeo_2022_US -4.4%, agc4 -12.9%, synthetic_v2 +7.9%
+  random_forest: {'min_samples_leaf': 50}, validation AGC2_2019_Netherlands -149.6%, Pompeo_2022_US +15.0%, agc4 -37.6%, synthetic_v2 +19.3%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands -8.4%, Pompeo_2022_US +14.2%, agc4 +1.9%, synthetic_v2 +20.9%
+  xgboost: {'max_depth': 4}, validation AGC2_2019_Netherlands -17.1%, Pompeo_2022_US +2.1%, agc4 +3.9%, synthetic_v2 +19.0%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -5.8} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -16.8, 'pompeo_leave_one_trial_out': -5.2} -> keep
+  check drain pH/EC (agc4 + AGC2): removing it changes held-out gain by {'pompeo_leave_one_trial_out': -0.3} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+ec_ms_cm +60 min: train 145,148, val 29,710, test 29,712, refit 174,982
+  ridge: {'alpha': 10}, validation AGC2_2019_Netherlands -6.7%, Pompeo_2022_US -79.1%, agc4 +0.8%, synthetic_v2 +8.9%
+  random_forest: {'min_samples_leaf': 50}, validation AGC2_2019_Netherlands +4.8%, Pompeo_2022_US +66.7%, agc4 +9.7%, synthetic_v2 +15.0%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands +7.3%, Pompeo_2022_US +71.4%, agc4 +11.5%, synthetic_v2 +22.7%
+  xgboost: {'max_depth': 7}, validation AGC2_2019_Netherlands +5.8%, Pompeo_2022_US +59.0%, agc4 +7.3%, synthetic_v2 +22.5%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': 0.7} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': 0.1, 'pompeo_leave_one_trial_out': 1.2} -> keep
+  check drain pH/EC (agc4 + AGC2): removing it changes held-out gain by {'pompeo_leave_one_trial_out': 0.5} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+water_temperature_c +60 min: train 82,334, val 16,218, test 16,192, refit 98,652
+  ridge: {'alpha': 10}, validation Pompeo_2022_US +50.5%, synthetic_v2 +36.0%
+  random_forest: {'min_samples_leaf': 10}, validation Pompeo_2022_US +88.6%, synthetic_v2 +37.4%
+  hist_gb: {'max_leaf_nodes': 63}, validation Pompeo_2022_US +88.5%, synthetic_v2 +39.3%
+  xgboost: {'max_depth': 7}, validation Pompeo_2022_US +86.8%, synthetic_v2 +38.6%
+  check Pompeo_2022_US: removing it changes held-out gain by {} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+
+air_temperature_c +360 min: train 214,442, val 44,225, test 45,218, refit 259,699
+  ridge: {'alpha': 1000}, validation AGC2_2019_Netherlands +66.0%, GreenhouseData_2020_Mexico +43.7%, Pompeo_2022_US +51.5%, agc4 +15.2%, synthetic_v2 +60.9%
+  random_forest: {'min_samples_leaf': 10}, validation AGC2_2019_Netherlands +76.7%, GreenhouseData_2020_Mexico +71.7%, Pompeo_2022_US +93.0%, agc4 +48.6%, synthetic_v2 +71.2%
+  hist_gb: {'max_leaf_nodes': 63}, validation AGC2_2019_Netherlands +75.5%, GreenhouseData_2020_Mexico +72.7%, Pompeo_2022_US +92.0%, agc4 +48.4%, synthetic_v2 +70.4%
+  xgboost: {'max_depth': 7}, validation AGC2_2019_Netherlands +74.7%, GreenhouseData_2020_Mexico +71.7%, Pompeo_2022_US +90.7%, agc4 +46.7%, synthetic_v2 +70.3%
+  check Pompeo_2022_US: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.2} -> keep
+  check GreenhouseData_2020_Mexico: removing it changes held-out gain by {'agc4_leave_one_compartment_out': 0.3, 'pompeo_leave_one_trial_out': 0.0} -> keep
+  check AGC2_2019_Netherlands: removing it changes held-out gain by {'agc4_leave_one_compartment_out': -0.9, 'pompeo_leave_one_trial_out': -0.5} -> keep
+  tested ridge
+  tested random_forest
+  tested hist_gb
+  tested xgboost
+# Forecast results, version v2026-12-10
+
+Improvement over persistence (no change), in % of MAE. Served models are refitted on all usable data
+after these tests; the numbers below come from models that had not seen the test rows.
+
+## Time split per source (test = last 15% of each unit)
+
+| Target | Horizon | Source | interval | ridge | random_forest | hist_gb | xgboost | served | 15% goal |
+|---|---|---|---|---|---|---|---|---|---|
+| air_temperature_c | 60 min | AGC2_2019_Netherlands | 5 min | +17% | +40% | +43% | +40% | hist_gb | ok |
+| air_temperature_c | 60 min | GreenhouseData_2020_Mexico | 5 min | +37% | +57% | +57% | +57% | hist_gb | ok |
+| air_temperature_c | 60 min | Pompeo_2022_US | 15 min | -70% | +84% | +79% | +76% | hist_gb | ok |
+| air_temperature_c | 60 min | agc4 | 5 min | -18% | +24% | +24% | +25% | xgboost | ok |
+| air_temperature_c | 60 min | cherrytomato_sensor_2024 | 5 min | -64% | -13% | -3% | -17% | persistence | MISS |
+| air_temperature_c | 60 min | synthetic_v2 | 5 min | +13% | +49% | +48% | +48% | xgboost | ok |
+| relative_humidity_pct | 60 min | AGC2_2019_Netherlands | 5 min | +11% | +7% | +5% | -1% | xgboost | MISS |
+| relative_humidity_pct | 60 min | GreenhouseData_2020_Mexico | 5 min | +28% | +54% | +54% | +54% | xgboost | ok |
+| relative_humidity_pct | 60 min | Pompeo_2022_US | 15 min | -34% | +67% | +58% | +51% | hist_gb | ok |
+| relative_humidity_pct | 60 min | agc4 | 5 min | -0% | +21% | +23% | +23% | xgboost | ok |
+| relative_humidity_pct | 60 min | synthetic_v2 | 5 min | +7% | +25% | +27% | +27% | xgboost | ok |
+| co2_ppm | 60 min | AGC2_2019_Netherlands | 5 min | -48% | -48% | -10% | -17% | hist_gb | MISS |
+| co2_ppm | 60 min | Pompeo_2022_US | 15 min | -1% | +8% | +24% | +21% | hist_gb | ok |
+| co2_ppm | 60 min | agc4 | 5 min | -5% | +26% | +27% | +26% | hist_gb | ok |
+| co2_ppm | 60 min | synthetic_v2 | 5 min | +6% | +27% | +27% | +27% | hist_gb | ok |
+| ppfd | 60 min | agc4 | 5 min | -30% | +12% | +16% | +21% | hist_gb | ok |
+| ppfd | 60 min | synthetic_v2 | 5 min | +6% | +63% | +63% | +61% | hist_gb | ok |
+| ph | 60 min | AGC2_2019_Netherlands | 5 min | -463% | -40% | -88% | -25% | persistence | MISS |
+| ph | 60 min | Pompeo_2022_US | 15 min | -1% | +22% | +28% | +11% | hist_gb | ok |
+| ph | 60 min | agc4 | 5 min | -6% | +11% | +7% | +16% | xgboost | ok |
+| ph | 60 min | synthetic_v2 | 5 min | +9% | +21% | +23% | +21% | hist_gb | ok |
+| ec_ms_cm | 60 min | AGC2_2019_Netherlands | 5 min | -12% | -64% | -1% | +7% | hist_gb | MISS |
+| ec_ms_cm | 60 min | Pompeo_2022_US | 15 min | -99% | +60% | +66% | +54% | hist_gb | ok |
+| ec_ms_cm | 60 min | agc4 | 5 min | -1% | +15% | +16% | +17% | hist_gb | ok |
+| ec_ms_cm | 60 min | synthetic_v2 | 5 min | +9% | +18% | +25% | +24% | hist_gb | ok |
+| water_temperature_c | 60 min | Pompeo_2022_US | 15 min | +52% | +88% | +87% | +86% | hist_gb | ok |
+| water_temperature_c | 60 min | synthetic_v2 | 5 min | +39% | +43% | +43% | +44% | hist_gb | ok |
+| air_temperature_c | 360 min | AGC2_2019_Netherlands | 5 min | +48% | +67% | +69% | +66% | hist_gb | ok |
+| air_temperature_c | 360 min | GreenhouseData_2020_Mexico | 5 min | +35% | +61% | +59% | +62% | hist_gb | ok |
+| air_temperature_c | 360 min | Pompeo_2022_US | 15 min | +47% | +92% | +91% | +89% | hist_gb | ok |
+| air_temperature_c | 360 min | agc4 | 5 min | -11% | +39% | +44% | +42% | hist_gb | ok |
+| air_temperature_c | 360 min | synthetic_v2 | 5 min | +64% | +77% | +75% | +74% | hist_gb | ok |
+
+## Held-out units (never tuned on)
+
+AGC4: one compartment left out at a time. Pompeo: one lettuce trial (4 replicates) left out at a time.
+Mean improvement over persistence across the units, then the range.
+
+| Target | Horizon | Test | ridge | hist_gb | xgboost | served version before (same test) |
+|---|---|---|---|---|---|---|
+| air_temperature_c | 60 min | agc4_leave_one_compartment_out | -20% (-30 to -9) | +15% (+2 to +32) | +14% (+0 to +32) | agc4: +48%; synthetic_v2: +48% |
+| air_temperature_c | 60 min | pompeo_leave_one_trial_out | -92% (-145 to -51) | +59% (+45 to +73) | +59% (+47 to +70) | agc4: -57%; synthetic_v2: -64% |
+| relative_humidity_pct | 60 min | agc4_leave_one_compartment_out | +0% (-12 to +8) | +11% (+2 to +19) | +12% (+2 to +21) | agc4: +40%; synthetic_v2: +39% |
+| relative_humidity_pct | 60 min | pompeo_leave_one_trial_out | -34% (-66 to -13) | +38% (+26 to +49) | +35% (+24 to +40) | agc4: -179%; synthetic_v2: -98% |
+| co2_ppm | 60 min | agc4_leave_one_compartment_out | -21% (-95 to -1) | -10% (-42 to +14) | -10% (-55 to +12) | agc4: +37%; synthetic_v2: +37% |
+| co2_ppm | 60 min | pompeo_leave_one_trial_out | -7% (-39 to +14) | +21% (+13 to +27) | +20% (+16 to +24) | agc4: -215%; synthetic_v2: -215% |
+| ppfd | 60 min | agc4_leave_one_compartment_out | -21% (-60 to +1) | +2% (-35 to +14) | -1% (-27 to +14) | agc4: +37%; synthetic_v2: +37% |
+| ph | 60 min | agc4_leave_one_compartment_out | -322% (-630 to -14) | -39% (-72 to -6) | -39% (-75 to -2) | agc4: +21%; synthetic_v2: +21% |
+| ph | 60 min | pompeo_leave_one_trial_out | -26% (-59 to +1) | -9% (-71 to +17) | -18% (-81 to +8) | agc4: -397%; synthetic_v2: -397% |
+| ec_ms_cm | 60 min | agc4_leave_one_compartment_out | -54% (-92 to -15) | -5% (-9 to -2) | -9% (-11 to -7) | agc4: +33%; synthetic_v2: +33% |
+| ec_ms_cm | 60 min | pompeo_leave_one_trial_out | -115% (-170 to -93) | +56% (+30 to +73) | +50% (+28 to +62) | agc4: -385%; synthetic_v2: -385% |
+| water_temperature_c | 60 min | pompeo_leave_one_trial_out | +46% (+30 to +53) | +74% (+62 to +80) | +72% (+58 to +80) | synthetic_v2: -53% |
+| air_temperature_c | 360 min | agc4_leave_one_compartment_out | +5% (-49 to +29) | +40% (+29 to +54) | +39% (+24 to +56) | agc4: +62%; synthetic_v2: +62% |
+| air_temperature_c | 360 min | pompeo_leave_one_trial_out | +34% (+1 to +55) | +69% (+51 to +85) | +65% (+47 to +80) | agc4: +18%; synthetic_v2: +18% |
+
+## Source checks
+
+Change in held-out gain (points) if the source is removed from training. Positive = the source hurts.
+
+- air_temperature_c 60 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': -0.9}
+- air_temperature_c 60 min, GreenhouseData_2020_Mexico (hist_gb): {'agc4_leave_one_compartment_out': -1.6, 'pompeo_leave_one_trial_out': 0.0}
+- air_temperature_c 60 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': -1.2, 'pompeo_leave_one_trial_out': 1.7}
+- relative_humidity_pct 60 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': -0.4}
+- relative_humidity_pct 60 min, GreenhouseData_2020_Mexico (hist_gb): {'agc4_leave_one_compartment_out': 0.5, 'pompeo_leave_one_trial_out': -0.9}
+- relative_humidity_pct 60 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': -0.3, 'pompeo_leave_one_trial_out': -0.7}
+- co2_ppm 60 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': -0.3}
+- co2_ppm 60 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': -0.2, 'pompeo_leave_one_trial_out': 0.1}
+- ph 60 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': -5.8}
+- ph 60 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': -16.8, 'pompeo_leave_one_trial_out': -5.2}
+- ph 60 min, drain pH/EC (agc4 + AGC2) (hist_gb): {'pompeo_leave_one_trial_out': -0.3}
+- ec_ms_cm 60 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': 0.7}
+- ec_ms_cm 60 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': 0.1, 'pompeo_leave_one_trial_out': 1.2}
+- ec_ms_cm 60 min, drain pH/EC (agc4 + AGC2) (hist_gb): {'pompeo_leave_one_trial_out': 0.5}
+- water_temperature_c 60 min, Pompeo_2022_US (hist_gb): {}
+- air_temperature_c 360 min, Pompeo_2022_US (hist_gb): {'agc4_leave_one_compartment_out': -0.2}
+- air_temperature_c 360 min, GreenhouseData_2020_Mexico (hist_gb): {'agc4_leave_one_compartment_out': 0.3, 'pompeo_leave_one_trial_out': 0.0}
+- air_temperature_c 360 min, AGC2_2019_Netherlands (hist_gb): {'agc4_leave_one_compartment_out': -0.9, 'pompeo_leave_one_trial_out': -0.5}
+
+
+Nothing served has changed. To promote: .venv/bin/python src/retrain.py --promote models/v2026-12-10

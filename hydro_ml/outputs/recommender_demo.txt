@@ -1,0 +1,70 @@
+
+=== Hydroponic shed: cherry tomato + capsicum ===
+
+Shared climate
+             variable current forecast_60min setpoint    gap score_now score_at_setpoint
+    air_temperature_c    27.9          28.44     25.0   -2.9      0.41               1.0
+relative_humidity_pct    68.2          66.89     67.5   -0.7      0.93               1.0
+              co2_ppm   376.0         411.69    700.0  324.0       0.0               1.0
+                 ppfd   384.0         491.91    462.5   78.5      0.36               1.0
+  - Lower air temperature from 27.9 to 25.0 °C. Forecast for the next hour: 28.4, above the limit of 26.
+  - Keep humidity at 68%.
+  - Raise CO2 from 376 to 700 ppm. Forecast for the next hour: 412, below the limit of 600.
+  - Raise light from 384 to 462 µmol/m²/s.
+
+cherry_tomato, fruiting, 90 m2
+                 variable current forecast_60min setpoint   gap score_now score_at_setpoint
+                       ph    6.39           6.38     6.25 -0.14      0.72               1.0
+                 ec_ms_cm    2.56            2.6     2.75  0.19      0.62               1.0
+      water_temperature_c    25.7          25.87     21.0  -4.7       0.0               1.0
+irrigation_events_per_day     8.0              -      8.0   0.0       1.0               1.0
+  - Lower pH from 6.39 to 6.25.
+  - Raise EC from 2.56 to 2.75 mS/cm.
+  - Lower water temperature from 25.7 to 21.0 °C. Forecast for the next hour: 25.9, above the limit of 22.
+  - Keep irrigation at 8 times a day.
+
+capsicum, fruiting, 90 m2
+                 variable current forecast_60min setpoint   gap score_now score_at_setpoint
+                       ph    6.29            6.3     6.25 -0.04      0.92               1.0
+                 ec_ms_cm    2.26           2.26     2.26   0.0       1.0               1.0
+      water_temperature_c    23.1          23.18     21.0  -2.1       0.0               1.0
+irrigation_events_per_day     6.0              -      6.0   0.0       1.0               1.0
+  - Lower pH from 6.29 to 6.25.
+  - Keep EC at 2.26 mS/cm.
+  - Lower water temperature from 23.1 to 21.0 °C. Forecast for the next hour: 23.2, above the limit of 22.
+  - Keep irrigation at 6 times a day.
+
+=== Same shed, capsicum section switched to iceberg lettuce ===
+WARNING: Crops incompatible in one shed: no common range for air temperature. cherry_tomato (fruiting) needs 22-29 °C; iceberg_lettuce (vegetative) needs 18-22 °C.
+WARNING: Crops incompatible in one shed: no common range for light. cherry_tomato (fruiting) needs 400-650 µmol/m²/s; iceberg_lettuce (vegetative) needs 150-250 µmol/m²/s.
+
+Shared climate
+             variable current forecast_60min setpoint    gap score_now score_at_setpoint
+    air_temperature_c    27.9          28.44     22.0   -5.9      0.41               0.5
+relative_humidity_pct    68.2          66.89     68.2    0.0       1.0               1.0
+              co2_ppm   376.0         411.69    700.0  324.0      0.19               1.0
+                 ppfd   384.0         491.91    400.0   16.0      0.19              0.25
+  - Lower air temperature from 27.9 to 22.0 °C.
+  - Keep humidity at 68%.
+  - Raise CO2 from 376 to 700 ppm. Forecast for the next hour: 412, below the limit of 600.
+  - Raise light from 384 to 400 µmol/m²/s.
+
+cherry_tomato, fruiting, 90 m2
+                 variable current forecast_60min setpoint   gap score_now score_at_setpoint
+                       ph    6.39           6.38     6.25 -0.14      0.72               1.0
+                 ec_ms_cm    2.56            2.6     2.75  0.19      0.62               1.0
+      water_temperature_c    25.7          25.87     21.0  -4.7       0.0               1.0
+irrigation_events_per_day     8.0              -      8.0   0.0       1.0               1.0
+  - Lower pH from 6.39 to 6.25.
+  - Raise EC from 2.56 to 2.75 mS/cm.
+  - Lower water temperature from 25.7 to 21.0 °C. Forecast for the next hour: 25.9, above the limit of 22.
+  - Keep irrigation at 8 times a day.
+
+iceberg_lettuce, vegetative, 90 m2
+           variable current forecast_60min setpoint   gap score_now score_at_setpoint
+                 ph    5.59            5.6     5.75  0.16      0.68               1.0
+           ec_ms_cm    0.93           0.94     0.93   0.0       1.0               1.0
+water_temperature_c    17.2          17.55     19.0   1.8       0.1               1.0
+  - Raise pH from 5.59 to 5.75.
+  - Keep EC at 0.93 mS/cm.
+  - Raise water temperature from 17.2 to 19.0 °C. Forecast for the next hour: 17.6, below the limit of 18.

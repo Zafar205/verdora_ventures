@@ -1,0 +1,93 @@
+agc4/tomatonuts: glitches set to NaN {}
+agc4/mugrow: glitches set to NaN {}
+agc4/agrifusion: glitches set to NaN {}
+agc4/reference: glitches set to NaN {'air_temperature_c': 6, 'relative_humidity_pct': 1}
+agc4/ideas: glitches set to NaN {}
+agc4/trigger: glitches set to NaN {}
+synthetic_v1: 50 duplicate rows dropped, outliers set to NaN {'air_temperature_c': 23, 'relative_humidity_pct': 23, 'co2_ppm': 21, 'ppfd': 30, 'ph': 26, 'ec_ms_cm': 31, 'water_temperature_c': 23, 'irrigation_events_per_day': 23}
+verdora_lettuce: outliers set to NaN {}
+
+== Rows, units, segments and dates per source ==
+                   rows  units  segments                     start                       end
+source                                                                                      
+agc4             129884      6        13 2024-09-02 22:05:00+00:00 2024-11-21 11:00:00+00:00
+synthetic_v1      10450      4         4 2026-01-01 00:00:00+00:00 2026-08-17 20:00:00+00:00
+synthetic_v2      79708      3        54 2025-01-14 19:00:00+00:00 2025-05-03 18:55:00+00:00
+verdora_lettuce      60      1         1 2024-01-15 00:00:00+00:00 2024-03-14 00:00:00+00:00
+
+== % missing per variable (100 = not measured) ==
+source                              agc4  synthetic_v1  synthetic_v2  verdora_lettuce
+air_temperature_c                   0.00          0.43          0.00              0.0
+relative_humidity_pct               0.00          0.47          0.00              0.0
+co2_ppm                             0.00          0.47          0.00              0.0
+ppfd                                0.00          0.58          0.00              0.0
+ph                                100.00          0.43          0.21              0.0
+ec_ms_cm                          100.00          0.56          0.17              0.0
+water_temperature_c               100.00          0.42          0.13              0.0
+drain_ec_ms_cm                     67.18        100.00        100.00            100.0
+drain_ph                           67.18        100.00        100.00            100.0
+irrigation_events_per_day         100.00          0.46         21.60            100.0
+irrigation_interval_min             0.00        100.00        100.00            100.0
+irrigation_interval_setpoint_min   47.93        100.00        100.00            100.0
+lamps_pct                           0.00        100.00          0.00            100.0
+co2_dosing_on                       0.00        100.00          0.00            100.0
+window_lee_pct                      0.00        100.00        100.00            100.0
+window_wind_pct                     0.00        100.00        100.00            100.0
+screen_energy_pct                   0.00        100.00        100.00            100.0
+screen_blackout_pct                 0.00        100.00        100.00            100.0
+heating_pipe_temp_c                 0.00        100.00        100.00            100.0
+fan_on                            100.00        100.00          0.00            100.0
+cooling_pad_on                    100.00        100.00          0.00            100.0
+circulation_pump_on               100.00        100.00          0.00            100.0
+acid_pump_on                      100.00        100.00          0.00            100.0
+base_pump_on                      100.00        100.00          0.00            100.0
+nutrient_pump_on                  100.00        100.00          0.00            100.0
+water_valve_on                    100.00        100.00          0.00            100.0
+outside_temp_c                      0.00        100.00          0.00            100.0
+outside_rh                          0.00        100.00          0.00            100.0
+outside_radiation                   0.00        100.00          0.00            100.0
+outside_ppfd                        0.00        100.00          0.00            100.0
+outside_wind_speed                  0.00        100.00        100.00            100.0
+outside_rain                        0.00        100.00        100.00            100.0
+
+== agc4 main variables ==
+                            count     mean     std    min    25%     50%     75%     max
+air_temperature_c        129884.0    20.79    2.62   13.4   18.9    20.5    22.4    34.7
+relative_humidity_pct    129884.0    80.74    8.58   40.9   75.4    82.4    87.2   100.0
+co2_ppm                  129884.0   664.77  186.35  377.0  485.0   646.0   810.0  1423.0
+ppfd                     129884.0   131.05  121.67    0.0    7.0   139.0   195.0  1487.0
+irrigation_interval_min  129884.0  1352.18  947.11    0.0  240.0  1440.0  1440.0  4320.0
+lamps_pct                129884.0    39.00   43.99    0.0    0.0     0.0    90.0   100.0
+co2_dosing_on            129884.0     0.26    0.44    0.0    0.0     0.0     1.0     1.0
+window_lee_pct           129884.0    29.55   33.21    0.0    2.4    14.6    50.2   100.0
+window_wind_pct          129884.0    14.68   26.71    0.0    0.0     0.1    15.8   100.0
+screen_energy_pct        129884.0    47.57   45.33    0.1    0.1    53.8    94.0    99.8
+screen_blackout_pct      129884.0    48.63   48.70    0.1    0.2    26.3    99.9   100.0
+heating_pipe_temp_c      129884.0     9.16   16.33    0.0    0.0     0.0    22.8    69.8
+outside_temp_c           129884.0    12.92    4.40    1.0   10.0    13.1    15.5    28.6
+outside_rh               129884.0    80.71   12.18   39.6   73.0    82.9    90.2   100.0
+outside_radiation        129884.0    84.53  144.17    0.0    0.0     0.0   114.0   800.0
+
+== synthetic_v2 against the crop targets (% of time; CO2 and PPFD 09:00-16:00 only) ==
+           crop              variable   mean     p1    p99  target_min  target_max  %below  %in_range  %above
+  cherry_tomato     air_temperature_c  24.47  15.50  33.20        22.0        29.0   25.32      60.73   13.95
+  cherry_tomato relative_humidity_pct  66.97  43.00  87.70        60.0        75.0   25.84      53.49   20.67
+  cherry_tomato               co2_ppm 447.03 380.00 699.00       400.0      1000.0   59.13      40.87    0.00
+  cherry_tomato                  ppfd 433.77 151.00 653.00       100.0       650.0    6.59      75.63   17.79
+  cherry_tomato                    ph   6.19   5.61   6.49         5.5         6.5    0.01      99.32    0.67
+  cherry_tomato              ec_ms_cm   2.16   0.99   2.91         0.8         3.5    0.39      99.61    0.00
+  cherry_tomato   water_temperature_c  23.19  15.90  30.10        18.0        22.0    5.79      35.08   59.13
+       capsicum     air_temperature_c  24.47  15.50  33.20        22.0        26.0   25.32      44.69   29.99
+       capsicum relative_humidity_pct  66.97  43.00  87.70        60.0        75.0   25.84      36.61   37.55
+       capsicum               co2_ppm 447.03 380.00 699.00       400.0      1000.0   59.13      40.87    0.00
+       capsicum                  ppfd 433.77 151.00 653.00       100.0       600.0    5.70      69.98   24.32
+       capsicum                    ph   6.15   5.57   6.48         5.5         6.5    0.04      99.45    0.52
+       capsicum              ec_ms_cm   1.86   0.91   2.36         0.8         3.0    0.30      99.70    0.00
+       capsicum   water_temperature_c  23.18  16.70  30.70        18.0        22.0    5.17      38.40   56.43
+iceberg_lettuce     air_temperature_c  20.16  14.00  26.60        16.0        22.0   19.25      56.60   24.15
+iceberg_lettuce relative_humidity_pct  63.27  42.20  85.70        60.0        75.0   36.05      46.82   17.14
+iceberg_lettuce               co2_ppm 431.75 384.00 535.71       400.0       800.0    9.13      90.87    0.00
+iceberg_lettuce                  ppfd 214.32 103.00 314.00       100.0       300.0    5.07      78.29   16.64
+iceberg_lettuce                    ph   6.14   5.56   6.49         5.5         6.5    0.04      99.53    0.43
+iceberg_lettuce              ec_ms_cm   1.01   0.63   1.42         0.5         1.8    0.10      99.90    0.00
+iceberg_lettuce   water_temperature_c  18.73  12.90  24.50        18.0        22.0   36.00      47.98   16.02

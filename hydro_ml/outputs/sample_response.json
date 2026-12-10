@@ -1,0 +1,261 @@
+{
+ "shed": "hydroponic",
+ "timestamp": "2025-04-22T06:00:00+00:00",
+ "local_time": "2025-04-22 11:00",
+ "is_day": true,
+ "data_source": "synthetic_v2",
+ "climate": [
+  {
+   "variable": "air_temperature_c",
+   "setpoint": 25.0,
+   "current": 27.9,
+   "forecast_60min": 28.428,
+   "gap": -2.9,
+   "allowed_range": [
+    22.0,
+    26.0
+   ],
+   "score_now": 0.41,
+   "score_at_setpoint": 1.0,
+   "advice": "Lower air temperature from 27.9 to 25.0 °C. Forecast for the next hour: 28.4, above the limit of 26.",
+   "forecast_model": "hist_gb",
+   "reasons": [
+    "Time of day: raises the forecast by 0.3 °C.",
+    "Air temperature is now 27.9 °C: lowers the forecast by 0.2 °C.",
+    "The sunlight outside is 668 W/m²: raises the forecast by 0.2 °C."
+   ],
+   "test_gain_vs_persistence_pct": 50.0
+  },
+  {
+   "variable": "relative_humidity_pct",
+   "setpoint": 67.5,
+   "current": 68.2,
+   "forecast_60min": 66.852,
+   "gap": -0.7,
+   "allowed_range": [
+    60.0,
+    70.0
+   ],
+   "score_now": 0.93,
+   "score_at_setpoint": 1.0,
+   "advice": "Keep humidity at 68%.",
+   "forecast_model": "hist_gb",
+   "reasons": [
+    "The outside humidity is 39%: lowers the forecast by 1%.",
+    "Time of day: lowers the forecast by 1%.",
+    "Humidity is now 68%: raises the forecast by 1%."
+   ],
+   "test_gain_vs_persistence_pct": 28.9
+  },
+  {
+   "variable": "co2_ppm",
+   "setpoint": 700.0,
+   "current": 376.0,
+   "forecast_60min": 410.733,
+   "gap": 324.0,
+   "allowed_range": [
+    600.0,
+    1000.0
+   ],
+   "score_now": 0.0,
+   "score_at_setpoint": 1.0,
+   "advice": "Raise CO2 from 376 to 700 ppm. Forecast for the next hour: 411, below the limit of 600.",
+   "forecast_model": "xgboost",
+   "reasons": [
+    "CO2 is now 376 ppm: raises the forecast by 46 ppm.",
+    "CO2 averaged 392 ppm over the last 15 minutes: raises the forecast by 6 ppm.",
+    "CO2 is below its minimum limit (376 ppm, limits 600-1000): raises the forecast by 5 ppm."
+   ],
+   "test_gain_vs_persistence_pct": 27.4
+  },
+  {
+   "variable": "ppfd",
+   "setpoint": 462.5,
+   "current": 384.0,
+   "forecast_60min": 496.897,
+   "gap": 78.5,
+   "allowed_range": [
+    400.0,
+    600.0
+   ],
+   "score_now": 0.36,
+   "score_at_setpoint": 1.0,
+   "advice": "Raise light from 384 to 462 µmol/m²/s.",
+   "forecast_model": "hist_gb",
+   "reasons": [
+    "Light is below its minimum limit (384 µmol/m²/s, limits 400-650): raises the forecast by 51 µmol/m²/s.",
+    "Time of day: raises the forecast by 24 µmol/m²/s.",
+    "Light is now 384 µmol/m²/s: lowers the forecast by 21 µmol/m²/s."
+   ],
+   "test_gain_vs_persistence_pct": 63.0
+  }
+ ],
+ "sections": [
+  {
+   "id": "row1",
+   "crop": "cherry_tomato",
+   "stage": "fruiting",
+   "area_m2": 90.0,
+   "setpoints": [
+    {
+     "variable": "ph",
+     "setpoint": 6.25,
+     "current": 6.39,
+     "forecast_60min": 6.386,
+     "gap": -0.14,
+     "allowed_range": [
+      5.5,
+      6.5
+     ],
+     "score_now": 0.72,
+     "score_at_setpoint": 1.0,
+     "advice": "Lower pH from 6.39 to 6.25.",
+     "forecast_model": "xgboost",
+     "reasons": [
+      "pH was 6.42 5 minutes ago: raises the forecast by 0.02.",
+      "pH is now 6.39: lowers the forecast by 0.01.",
+      "pH has been rising over the last 15 minutes (+0.05): lowers the forecast by 0.01."
+     ],
+     "test_gain_vs_persistence_pct": 24.0
+    },
+    {
+     "variable": "ec_ms_cm",
+     "setpoint": 2.75,
+     "current": 2.56,
+     "forecast_60min": 2.613,
+     "gap": 0.19,
+     "allowed_range": [
+      2.5,
+      3.5
+     ],
+     "score_now": 0.62,
+     "score_at_setpoint": 1.0,
+     "advice": "Raise EC from 2.56 to 2.75 mS/cm.",
+     "forecast_model": "hist_gb",
+     "reasons": [
+      "EC is near its minimum limit (2.56 mS/cm, limits 2.5-3.5): raises the forecast by 0.03 mS/cm.",
+      "EC was 2.59 mS/cm 5 minutes ago: raises the forecast by 0.01 mS/cm.",
+      "The nutrient pump has been off for 85 minutes: raises the forecast by 0.01 mS/cm."
+     ],
+     "test_gain_vs_persistence_pct": 27.0
+    },
+    {
+     "variable": "water_temperature_c",
+     "setpoint": 21.0,
+     "current": 25.7,
+     "forecast_60min": 25.907,
+     "gap": -4.7,
+     "allowed_range": [
+      18.0,
+      22.0
+     ],
+     "score_now": 0.0,
+     "score_at_setpoint": 1.0,
+     "advice": "Lower water temperature from 25.7 to 21.0 °C. Forecast for the next hour: 25.9, above the limit of 22.",
+     "forecast_model": "ridge",
+     "test_gain_vs_persistence_pct": 45.2
+    },
+    {
+     "variable": "irrigation_events_per_day",
+     "setpoint": 8.0,
+     "current": 8.0,
+     "forecast_60min": null,
+     "gap": 0.0,
+     "allowed_range": [
+      5.0,
+      10.0
+     ],
+     "score_now": 1.0,
+     "score_at_setpoint": 1.0,
+     "advice": "Keep irrigation at 8 times a day.",
+     "forecast_model": null
+    }
+   ],
+   "root_zone_measured_in": "reservoir"
+  },
+  {
+   "id": "row2",
+   "crop": "capsicum",
+   "stage": "fruiting",
+   "area_m2": 90.0,
+   "setpoints": [
+    {
+     "variable": "ph",
+     "setpoint": 6.25,
+     "current": 6.29,
+     "forecast_60min": 6.299,
+     "gap": -0.04,
+     "allowed_range": [
+      5.5,
+      6.5
+     ],
+     "score_now": 0.92,
+     "score_at_setpoint": 1.0,
+     "advice": "Lower pH from 6.29 to 6.25.",
+     "forecast_model": "xgboost",
+     "reasons": [
+      "pH was 6.34 5 minutes ago: raises the forecast by 0.02.",
+      "pH has been rising over the last 15 minutes (+0.04): lowers the forecast by 0.01.",
+      "The water valve has been off for 55 minutes: lowers the forecast by 0.01."
+     ],
+     "test_gain_vs_persistence_pct": 24.0
+    },
+    {
+     "variable": "ec_ms_cm",
+     "setpoint": 2.26,
+     "current": 2.26,
+     "forecast_60min": 2.26,
+     "gap": 0.0,
+     "allowed_range": [
+      2.0,
+      3.0
+     ],
+     "score_now": 1.0,
+     "score_at_setpoint": 1.0,
+     "advice": "Keep EC at 2.26 mS/cm.",
+     "forecast_model": "hist_gb",
+     "reasons": [
+      "EC has been rising over the last 15 minutes (+0.03 mS/cm): lowers the forecast by 0.01 mS/cm.",
+      "The nutrient pump has been off for 25 minutes: raises the forecast by 0.01 mS/cm.",
+      "EC is within its limits (2.26 mS/cm, limits 2-3): raises the forecast by 0.01 mS/cm."
+     ],
+     "test_gain_vs_persistence_pct": 27.0
+    },
+    {
+     "variable": "water_temperature_c",
+     "setpoint": 21.0,
+     "current": 23.1,
+     "forecast_60min": 23.216,
+     "gap": -2.1,
+     "allowed_range": [
+      18.0,
+      22.0
+     ],
+     "score_now": 0.0,
+     "score_at_setpoint": 1.0,
+     "advice": "Lower water temperature from 23.1 to 21.0 °C. Forecast for the next hour: 23.2, above the limit of 22.",
+     "forecast_model": "ridge",
+     "test_gain_vs_persistence_pct": 45.2
+    },
+    {
+     "variable": "irrigation_events_per_day",
+     "setpoint": 6.0,
+     "current": 6.0,
+     "forecast_60min": null,
+     "gap": 0.0,
+     "allowed_range": [
+      5.0,
+      7.0
+     ],
+     "score_now": 1.0,
+     "score_at_setpoint": 1.0,
+     "advice": "Keep irrigation at 6 times a day.",
+     "forecast_model": null
+    }
+   ],
+   "root_zone_measured_in": "reservoir"
+  }
+ ],
+ "warnings": [],
+ "latency_ms": 206
+}
