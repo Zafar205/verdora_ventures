@@ -3,7 +3,7 @@
 export type NodeId = "AER-01" | "HYD-01";
 export type Shed = "aeroponic" | "hydroponic";
 export type Pos = "A" | "M" | "B";
-export type MetricId = "moisture" | "n" | "p" | "k" | "temp" | "humidity" | "light";
+export type MetricId = "temp" | "humidity" | "ppfd" | "co2" | "ph" | "ec" | "wtemp";
 export type Role = "admin" | "operator" | "specialist" | "technician" | "viewer";
 export type OperatingMode = "manual" | "rule" | "ml";
 export type Level = "ok" | "warn" | "crit";
@@ -35,15 +35,22 @@ const m = (
   valid: [number, number], min: number, max: number, spread: number, noise: number,
 ): MetricDef => ({ id, label, unit, decimals, group, valid, limits: { min, max }, spread, noise });
 
+// What each shed node measures, per the SDS (A8) and Verdora's crop requirements sheet:
+// air temperature, humidity, PPFD and CO2 for the climate; pH, EC and water temperature
+// for the nutrient solution. (Earlier wireframes showed soil moisture and NPK; those were dropped.)
 export const METRICS: MetricDef[] = [
-  m("temp", "Temperature", "°C", 1, "env", [-10, 60], 18, 30, 4, 0.08),
-  m("humidity", "Humidity", "%", 0, "env", [0, 100], 55, 85, 15, 0.3),
-  m("light", "Light", "lux", 0, "env", [0, 120000], 0, 60000, 15000, 300),
-  m("moisture", "Moisture", "%", 1, "root", [0, 100], 60, 90, 15, 0.2),
-  m("n", "Nitrogen (N)", "mg/L", 0, "root", [0, 500], 100, 200, 40, 0.8),
-  m("p", "Phosphorus (P)", "mg/L", 0, "root", [0, 300], 30, 80, 20, 0.4),
-  m("k", "Potassium (K)", "mg/L", 0, "root", [0, 600], 150, 300, 60, 1),
+  m("temp", "Air temperature", "°C", 1, "env", [-10, 60], 18, 26, 4, 0.08),
+  m("humidity", "Humidity", "%", 0, "env", [0, 100], 60, 75, 15, 0.3),
+  m("ppfd", "Light (PPFD)", "µmol/m²/s", 0, "env", [0, 2500], 150, 400, 120, 1.5),
+  m("co2", "CO₂", "ppm", 0, "env", [250, 5000], 400, 800, 120, 3),
+  m("ph", "pH", "", 2, "root", [0, 14], 5.5, 6.5, 0.4, 0.01),
+  m("ec", "EC", "mS/cm", 2, "root", [0, 10], 0.8, 2.0, 0.3, 0.005),
+  m("wtemp", "Water temperature", "°C", 1, "root", [0, 50], 18, 22, 2, 0.04),
 ];
+
+/** Grow-light photoperiod (local hours). PPFD limits only apply inside it. */
+export const PHOTOPERIOD: [number, number] = [6, 20];
+export const inPhotoperiod = (t: number) => { const h = new Date(t).getHours(); return h >= PHOTOPERIOD[0] && h < PHOTOPERIOD[1]; };
 
 export const metricOf = (id: MetricId) => METRICS.find((x) => x.id === id)!;
 
@@ -51,11 +58,12 @@ export interface NodeDef {
   id: NodeId;
   shed: Shed;
   name: string;
+  system: string;
 }
 
 export const NODES: NodeDef[] = [
-  { id: "AER-01", shed: "aeroponic", name: "Aeroponic shed" },
-  { id: "HYD-01", shed: "hydroponic", name: "Hydroponic shed" },
+  { id: "AER-01", shed: "aeroponic", name: "Aeroponic shed", system: "Aeroponic towers" },
+  { id: "HYD-01", shed: "hydroponic", name: "Hydroponic shed", system: "Dutch bucket hydroponics" },
 ];
 
 export const nodeOf = (id: NodeId) => NODES.find((n) => n.id === id)!;
@@ -76,7 +84,7 @@ export interface ActuatorDef {
   id: string;
   label: string;
   node: NodeId;
-  kind: "water" | "fan" | "light";
+  kind: "water" | "fan" | "light" | "chiller";
   row?: 1 | 2 | 3;
   group: "irrigation" | "climate" | "lighting" | "pumps";
   note: string;
@@ -95,6 +103,7 @@ export const ACTUATORS: ActuatorDef[] = NODES.flatMap((n): ActuatorDef[] => {
     ...rows,
     { id: `FAN-${tag}`, label: "Ventilation fan", node: n.id, kind: "fan", group: "climate", note: "Shed exhaust" },
     { id: `LGT-${tag}`, label: "Grow light", node: n.id, kind: "light", group: "lighting", note: "Supplemental LED" },
+    { id: `CHL-${tag}`, label: "Water chiller", node: n.id, kind: "chiller", group: "pumps", note: "Cools the nutrient reservoir" },
   ];
 });
 
@@ -158,7 +167,7 @@ export interface AuditEntry {
   detail?: string;
 }
 
-export type Profiles = Record<Shed, { crop: string; limits: Record<MetricId, { min: number; max: number }> }>;
+export type Profiles = Record<Shed, { crop: string; stage: string; limits: Record<MetricId, { min: number; max: number }> }>;
 
 export interface Snapshot {
   now: number;

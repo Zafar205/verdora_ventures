@@ -1,61 +1,249 @@
 @import "tailwindcss";
 
+/* Verdora OS: pistachio palette. Olive base, lighter olive cards with a pistachio edge,
+   pistachio accent for healthy readings and a sand tone for pins and warnings. */
+/* Dark is the default; [data-theme="light"] on <html> switches to the daylight palette. */
 :root {
-  --bg: #f4f6f4;
-  --panel: #ffffff;
-  --panel-2: #f0f3f0;
-  --line: #dfe5df;
-  --fg: #16201a;
-  --muted: #627066;
-  --accent: #1f8a4c;
-  --accent-soft: #dff3e6;
-  --ok: #1f8a4c;
-  --warn: #b7791f;
-  --crit: #c2342a;
-  --info: #2563a8;
-  --series3: #9b4fbf;
+  color-scheme: dark;
+  --bg: #2f3b26;
+  --panel: rgb(85 102 63 / 0.88);
+  --panel-solid: #55663f;
+  --panel-2: rgb(244 248 234 / 0.08);
+  --line: rgb(147 197 114 / 0.5);
+  --fg: #f4f8ea;
+  --muted: #c9dda8;
+  --accent: #93c572;
+  --accent-soft: rgb(147 197 114 / 0.22);
+  --amber: #d9b26a;
+  --ok: #93c572;
+  --warn: #d9b26a;
+  --crit: #f7ab9d;
+  --info: #a8d8f0;
+  --series3: #e6bdf2;
+  --glow-1: rgb(147 197 114 / 0.16);
+  --glow-2: rgb(110 132 80 / 0.35);
+  --shadow: 0 18px 40px -24px rgb(10 16 6 / 0.6);
+  --sheen: rgb(255 255 255 / 0.10);
+  --track: rgb(244 248 234 / 0.24);
+  /* bird's-eye site plan */
+  /* charts: kept clearly lighter than the olive cards */
+  --chart-a: #e4f8c8;
+  --chart-b: #cdeefc;
+  --chart-c: #f5dcfb;
+  --chart-sp: #f6dca8;
+  --chart-ok: #d4f0b0;
+  --chart-warn: #f6dca8;
+  --chart-crit: #ffcdc2;
+  --chart-text: #e9f2d8;
+  --chart-grid: rgb(244 248 234 / 0.34);
+  --chart-band: 0.28;
+  --chart-surface: rgb(244 248 234 / 0.07);
+  --chart-track: rgb(244 248 234 / 0.32);
+  --site-ground: #1d2a20;
+  --site-grain: rgb(214 200 160 / 0.09);
+  --site-track: rgb(214 200 160 / 0.10);
+  --site-floor: #26362b;
+  --site-roof-a: rgb(220 236 228 / 0.20);
+  --site-roof-b: rgb(220 236 228 / 0.13);
+  --site-frame: rgb(214 232 222 / 0.35);
+  --site-ridge: rgb(230 240 234 / 0.55);
+  --site-pipe: rgb(214 232 222 / 0.28);
+  --site-tower: #d9e2dc;
+  --site-bucket: #3a3f3c;
+  --site-leaf: #5f9e5a;
+  --site-leaf-hi: #8fcf7f;
+  --site-leaf-alt: #4f8a4c;
+  --site-tree: #1f3d27;
+  --site-tree-hi: #3f6b45;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1310;
-    --panel: #141c17;
-    --panel-2: #1a2420;
-    --line: #25322b;
-    --fg: #e6efe9;
-    --muted: #8a9c91;
-    --accent: #3ecf7a;
-    --accent-soft: #163626;
-    --ok: #3ecf7a;
-    --warn: #e5b04a;
-    --crit: #f06a5e;
-    --info: #6aa8f0;
-    --series3: #c58df0;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f7e9;
+  --panel: rgb(220 235 196 / 0.86);
+  --panel-solid: #dcebc4;
+  --panel-2: rgb(36 48 28 / 0.06);
+  --line: #b5d38f;
+  --fg: #24301c;
+  --muted: #5b6e44;
+  --accent: #5e8a3a;
+  --accent-soft: rgb(111 154 74 / 0.16);
+  --amber: #b07a30;
+  --ok: #5e8a3a;
+  --warn: #a06b25;
+  --crit: #b8432f;
+  --info: #2f6fa8;
+  --series3: #8f4fb5;
+  --glow-1: rgb(181 211 143 / 0.45);
+  --glow-2: rgb(220 235 196 / 0.6);
+  --shadow: 0 14px 32px -22px rgb(36 48 28 / 0.3);
+  --sheen: rgb(255 255 255 / 0.6);
+  --track: rgb(36 48 28 / 0.16);
+  --chart-a: #4f7a2e;
+  --chart-b: var(--info);
+  --chart-c: var(--series3);
+  --chart-sp: var(--amber);
+  --chart-ok: var(--accent);
+  --chart-warn: var(--warn);
+  --chart-crit: var(--crit);
+  --chart-text: var(--muted);
+  --chart-grid: rgb(36 48 28 / 0.16);
+  --chart-band: 0.12;
+  --chart-surface: rgb(255 255 255 / 0.3);
+  --chart-track: var(--track);
+  --site-ground: #e3dccb;
+  --site-grain: rgb(120 100 60 / 0.14);
+  --site-track: rgb(255 255 255 / 0.45);
+  --site-floor: #cfd8cc;
+  --site-roof-a: rgb(255 255 255 / 0.20);
+  --site-roof-b: rgb(255 255 255 / 0.10);
+  --site-frame: rgb(60 80 70 / 0.40);
+  --site-ridge: rgb(60 80 70 / 0.55);
+  --site-pipe: rgb(60 80 70 / 0.35);
+  --site-tower: #f4f6f4;
+  --site-bucket: #4a4f4c;
+  --site-leaf: #4f9a4a;
+  --site-leaf-hi: #79c46c;
+  --site-leaf-alt: #3f8040;
+  --site-tree: #3e6b44;
+  --site-tree-hi: #6f9e6a;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
+  --color-panelsolid: var(--panel-solid);
   --color-panel2: var(--panel-2);
   --color-line: var(--line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accentsoft: var(--accent-soft);
+  --color-amber: var(--amber);
+  --color-track: var(--track);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-crit: var(--crit);
   --color-info: var(--info);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ui);
 }
+
+/* Everything is sized about 10% larger than the browser default (Aman preferred the 110% zoom look). */
+html { background: var(--bg); font-size: 110%; }
 
 body {
-  background: var(--bg);
+  min-height: 100dvh;
   color: var(--fg);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 600px at 110% 20%, var(--glow-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
-.num { font-variant-numeric: tabular-nums; font-family: var(--font-geist-mono), monospace; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Frosted glass surface used by every panel. */
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: inset 0 1px 0 var(--sheen), var(--shadow);
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+select option { background: var(--panel-solid); }
+
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [role="switch"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Site photo treatment: darkened and tinted green at night-mode, lighter in daylight. */
+.map-photo { filter: saturate(0.8) brightness(0.78) contrast(1.05); }
+.map-shade {
+  background:
+    linear-gradient(180deg, rgb(47 59 38 / 0.55) 0%, rgb(47 59 38 / 0.05) 35%, rgb(47 59 38 / 0.1) 60%, rgb(47 59 38 / 0.85) 100%),
+    rgb(30 70 50 / 0.12);
+}
+:root[data-theme="light"] .map-photo { filter: saturate(0.95) brightness(1.02); }
+:root[data-theme="light"] .map-shade {
+  background: linear-gradient(180deg, rgb(234 242 236 / 0.45) 0%, rgb(234 242 236 / 0) 30%, rgb(234 242 236 / 0) 60%, rgb(234 242 236 / 0.6) 100%);
+}
+
+.shed-hit { outline: none; }
+.shed-hit .shed-hover { opacity: 0; transition: opacity 0.15s; }
+.shed-hit:hover .shed-hover, .shed-hit:focus-visible .shed-hover { opacity: 0.55; }
+.shed-hit.is-selected .shed-hover { opacity: 0.9; }
+.site-ground { background: var(--site-ground); }
+.aerial-label { font: 500 24px var(--font-ui), system-ui, sans-serif; fill: var(--muted); }
+.aerial-shade { background: linear-gradient(180deg, rgb(47 59 38 / 0.45) 0%, rgb(47 59 38 / 0) 18%, rgb(47 59 38 / 0) 75%, rgb(47 59 38 / 0.55) 100%); }
+:root[data-theme="light"] .aerial-shade { background: linear-gradient(180deg, rgb(234 242 236 / 0.5) 0%, rgb(234 242 236 / 0) 18%, rgb(234 242 236 / 0) 75%, rgb(234 242 236 / 0.5) 100%); }
+@keyframes fan-spin { to { transform: rotate(360deg); } }
+.fan-spin { animation: fan-spin 1.2s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+
+/* The one animated moment: the selected shed's pin breathes. */
+@keyframes pin-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.pin-pulse { animation: pin-pulse 2.2s ease-out infinite; }
+
+/* Charts draw themselves in when a shed or measurement is opened (elements are re-keyed to replay). */
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.draw-in { stroke-dasharray: 1 1; animation: draw 1.1s cubic-bezier(0.33, 1, 0.68, 1) both; }
+.fade-in { animation: fade 0.9s ease-out both; }
+.fade-in-late { animation: fade 0.3s ease-out 0.9s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-pulse, .fan-spin { animation: none; }
+  .draw-in, .fade-in, .fade-in-late { animation: none; }
+  * { transition-duration: 0s !important; }
+}
+.photo-shed .shed-fill { fill: rgb(255 255 255 / 0); transition: fill 0.15s; }
+.photo-shed:hover .shed-fill, .photo-shed:focus-visible .shed-fill { fill: rgb(255 255 255 / 0.10); }
+.photo-shed.is-selected .shed-fill { fill: rgb(232 196 106 / 0.10); }
+.photo-shed .shed-edge { opacity: 0.55; transition: opacity 0.15s; }
+.photo-shed:hover .shed-edge, .photo-shed:focus-visible .shed-edge, .photo-shed.is-selected .shed-edge { opacity: 1; }
+.photo-backdrop { background: url(/sheds/site-aerial.jpg) center / cover; filter: blur(24px) brightness(0.7); transform: scale(1.15); }
+.chart-band { opacity: var(--chart-band); }
+/* Big charts sit on a white plot card in both themes so lines and labels stay legible. */
+.plot-light {
+  background: #ffffff;
+  color: #24301c;
+  border: 1px solid #d5e3bf;
+  --fg: #24301c;
+  --muted: #4d5e39;
+  --accent: #5e8a3a;
+  --line: #d5e3bf;
+  --panel-2: #f3f7e9;
+  --panel-solid: #ffffff;
+  --chart-a: #2f6a1c;
+  --chart-b: #1f64a8;
+  --chart-c: #8a3fb3;
+  --chart-sp: #b5701a;
+  --chart-ok: #5e8a3a;
+  --chart-warn: #b5701a;
+  --chart-crit: #b8432f;
+  --chart-text: #4d5e39;
+  --chart-grid: rgb(36 48 28 / 0.12);
+  --chart-band: 0.14;
+  --chart-surface: transparent;
+}
+/* Clickable pills and dropdowns: a visible fill and edge so they read as buttons; the chosen one is solid. */
+:root { --chip-bg: rgb(244 248 234 / 0.14); --chip-edge: rgb(147 197 114 / 0.75); }
+:root[data-theme="light"] { --chip-bg: #ffffff; --chip-edge: #8fb46a; }
+.chip {
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-edge);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.chip:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.chip.chip-on, .chip.chip-on:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+:root[data-theme="light"] .chip.chip-on { color: #ffffff; }
+.field { font-weight: 500; }

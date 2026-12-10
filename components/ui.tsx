@@ -5,10 +5,10 @@ export const levelBg: Record<Level, string> = { ok: "bg-ok", warn: "bg-warn", cr
 
 export function Card({ title, right, children, className = "" }: { title?: string; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel ${className}`}>
+    <section className={`glass rounded-2xl ${className}`}>
       {title && (
-        <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-          <h2 className="text-[13px] font-semibold tracking-wide text-muted uppercase">{title}</h2>
+        <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 className="text-[15px] font-semibold tracking-tight whitespace-nowrap">{title}</h2>
           {right}
         </header>
       )}

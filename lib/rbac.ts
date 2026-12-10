@@ -47,3 +47,26 @@ export function permissionsFor(role: Role): Record<Action, boolean> {
     (Object.keys(MATRIX) as Action[]).map((a) => [a, can(role, a)]),
   ) as Record<Action, boolean>;
 }
+
+// ---- Portals: what each role's UI shows ------------------------------------
+// The API above still enforces every action; this only decides what each role sees,
+// so nobody is shown tabs or controls they can't use.
+
+export type Page = "monitoring" | "surveillance";
+export type ActivityTab = "alerts" | "commands" | "audit" | "profiles";
+
+export interface Portal {
+  name: string;
+  pages: Page[];
+  tabs: ActivityTab[];
+  /** Mode switch (manual / ML advisory). */
+  modeControl: boolean;
+}
+
+export const PORTAL: Record<Role, Portal> = {
+  admin: { name: "Manager console", pages: ["monitoring", "surveillance"], tabs: ["alerts", "commands", "audit", "profiles"], modeControl: true },
+  operator: { name: "Operator portal", pages: ["monitoring", "surveillance"], tabs: ["alerts", "commands"], modeControl: false },
+  specialist: { name: "Crop specialist portal", pages: ["monitoring"], tabs: ["alerts", "profiles"], modeControl: false },
+  technician: { name: "Maintenance portal", pages: ["monitoring"], tabs: ["alerts", "commands"], modeControl: false },
+  viewer: { name: "Viewer", pages: ["monitoring"], tabs: ["alerts"], modeControl: false },
+};

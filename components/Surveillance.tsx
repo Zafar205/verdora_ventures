@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import type { Shed } from "@/lib/model";
-import { can } from "@/lib/rbac";
+import Link from "next/link";
+import { PORTAL, can } from "@/lib/rbac";
 import type { SurvSnapshot } from "@/lib/surveillance";
 import { useRole } from "./AppShell";
 import { CameraFeed } from "./CameraFeed";
@@ -57,6 +58,18 @@ export default function Surveillance() {
   const canSim = can(role, "switch");
   const unacked = snap?.alerts.filter((a) => !a.acknowledged).length ?? 0;
 
+  if (!PORTAL[role].pages.includes("surveillance")) {
+    return (
+      <div className="mx-auto grid w-full max-w-[1400px] place-items-center px-4 py-24 text-center sm:px-6">
+        <div className="glass max-w-md rounded-2xl p-6">
+          <h1 className="text-lg font-semibold">Surveillance isn&apos;t part of the {PORTAL[role].name.toLowerCase()}</h1>
+          <p className="mt-1 text-sm text-muted">Camera feeds and round checks are for operators and managers.</p>
+          <Link href="/" className="mt-4 inline-block rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-bg">Go to monitoring</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 pb-10 sm:px-6">
       <header className="flex flex-wrap items-center gap-3 py-4">
@@ -80,8 +93,8 @@ export default function Surveillance() {
                     <Pill tone={a.level === "crit" ? "crit" : "warn"}>{a.kind === "door_open" ? "Door open" : "Round check missed"}</Pill>
                     <span className="mr-auto font-medium">{a.message}</span>
                     <span className="text-xs text-muted">since {fmtTime(a.since)}</span>
-                    {a.acknowledged ? <span className="text-xs text-muted">acknowledged</span> : (
-                      <button disabled={!canAck} onClick={() => run("/api/surveillance/alerts", { id: a.id }, "Alert acknowledged")}
+                    {a.acknowledged ? <span className="text-xs text-muted">acknowledged</span> : canAck && (
+                      <button onClick={() => run("/api/surveillance/alerts", { id: a.id }, "Alert acknowledged")}
                         className="rounded-md border border-line px-2.5 py-1 text-xs font-medium enabled:hover:bg-panel2 disabled:opacity-40">Acknowledge</button>
                     )}
                   </li>
@@ -128,7 +141,7 @@ export default function Surveillance() {
               <div className="max-h-[360px] overflow-auto">
                 {snap.events.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted">No detections yet.</p> : (
                   <table className="w-full text-left text-sm">
-                    <thead className="sticky top-0 bg-panel text-xs text-muted"><tr><th className="px-4 py-2 font-medium">Time</th><th className="font-medium">Shed</th><th className="font-medium">Event</th><th className="px-4 font-medium">Camera</th></tr></thead>
+                    <thead className="sticky top-0 bg-panelsolid text-xs text-muted"><tr><th className="px-4 py-2 font-medium">Time</th><th className="font-medium">Shed</th><th className="font-medium">Event</th><th className="px-4 font-medium">Camera</th></tr></thead>
                     <tbody className="divide-y divide-line">
                       {snap.events.map((e) => (
                         <tr key={e.id}>
@@ -152,7 +165,7 @@ export default function Surveillance() {
                   <li>Door open over <b className="text-fg">{snap.config.doorWarnS}s</b> warns, over <b className="text-fg">{snap.config.doorCritS / 60} min</b> is critical.</li>
                 </ul>
                 <div>
-                  <div className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Simulate CV detections</div>
+                  <div className="mb-2 text-xs font-semibold text-muted">Simulate CV detections</div>
                   {(["aeroponic", "hydroponic"] as Shed[]).map((shed) => (
                     <div key={shed} className="mb-2">
                       <div className="mb-1 text-xs text-muted">{SHED_NAME[shed]}</div>

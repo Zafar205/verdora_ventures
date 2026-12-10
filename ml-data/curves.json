@@ -1,0 +1,1044 @@
+{
+ "tomato": {
+  "seedling": {
+   "air_temperature_c": {
+    "zero_low": 21.25,
+    "min": 22.0,
+    "opt_low": 22.75,
+    "opt_high": 24.25,
+    "max": 25.0,
+    "zero_high": 25.75,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 62.5,
+    "min": 65.0,
+    "opt_low": 67.5,
+    "opt_high": 72.5,
+    "max": 75.0,
+    "zero_high": 77.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.375,
+    "min": 5.5,
+    "opt_low": 5.625,
+    "opt_high": 5.875,
+    "max": 6.0,
+    "zero_high": 6.125,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 0.625,
+    "min": 0.8,
+    "opt_low": 0.975,
+    "opt_high": 1.325,
+    "max": 1.5,
+    "zero_high": 1.675,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 62.5,
+    "min": 100.0,
+    "opt_low": 137.5,
+    "opt_high": 212.5,
+    "max": 250.0,
+    "zero_high": 287.5,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 2.0,
+    "min": 3.0,
+    "opt_low": 3.0,
+    "opt_high": 3.0,
+    "max": 3.0,
+    "zero_high": 4.0,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "vegetative": {
+   "air_temperature_c": {
+    "zero_low": 21.0,
+    "min": 22.0,
+    "opt_low": 23.0,
+    "opt_high": 25.0,
+    "max": 26.0,
+    "zero_high": 27.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 56.25,
+    "min": 60.0,
+    "opt_low": 63.75,
+    "opt_high": 71.25,
+    "max": 75.0,
+    "zero_high": 78.75,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.25,
+    "min": 1.5,
+    "opt_low": 1.75,
+    "opt_high": 2.25,
+    "max": 2.5,
+    "zero_high": 2.75,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 212.5,
+    "min": 250.0,
+    "opt_low": 287.5,
+    "opt_high": 362.5,
+    "max": 400.0,
+    "zero_high": 437.5,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 300.0,
+    "min": 400.0,
+    "opt_low": 500.0,
+    "opt_high": 700.0,
+    "max": 800.0,
+    "zero_high": 900.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 2.25,
+    "min": 3.0,
+    "opt_low": 3.75,
+    "opt_high": 5.25,
+    "max": 6.0,
+    "zero_high": 6.75,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "flowering": {
+   "air_temperature_c": {
+    "zero_low": 20.25,
+    "min": 22.0,
+    "opt_low": 23.75,
+    "opt_high": 27.25,
+    "max": 29.0,
+    "zero_high": 30.75,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 56.25,
+    "min": 60.0,
+    "opt_low": 63.75,
+    "opt_high": 71.25,
+    "max": 75.0,
+    "zero_high": 78.75,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.75,
+    "min": 2.0,
+    "opt_low": 2.25,
+    "opt_high": 2.75,
+    "max": 3.0,
+    "zero_high": 3.25,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 500.0,
+    "min": 600.0,
+    "opt_low": 700.0,
+    "opt_high": 900.0,
+    "max": 1000.0,
+    "zero_high": 1100.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 3.0,
+    "min": 4.0,
+    "opt_low": 5.0,
+    "opt_high": 7.0,
+    "max": 8.0,
+    "zero_high": 9.0,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "fruiting": {
+   "air_temperature_c": {
+    "zero_low": 20.25,
+    "min": 22.0,
+    "opt_low": 23.75,
+    "opt_high": 27.25,
+    "max": 29.0,
+    "zero_high": 30.75,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 56.25,
+    "min": 60.0,
+    "opt_low": 63.75,
+    "opt_high": 71.25,
+    "max": 75.0,
+    "zero_high": 78.75,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 2.25,
+    "min": 2.5,
+    "opt_low": 2.75,
+    "opt_high": 3.25,
+    "max": 3.5,
+    "zero_high": 3.75,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 337.5,
+    "min": 400.0,
+    "opt_low": 462.5,
+    "opt_high": 587.5,
+    "max": 650.0,
+    "zero_high": 712.5,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 500.0,
+    "min": 600.0,
+    "opt_low": 700.0,
+    "opt_high": 900.0,
+    "max": 1000.0,
+    "zero_high": 1100.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 3.75,
+    "min": 5.0,
+    "opt_low": 6.25,
+    "opt_high": 8.75,
+    "max": 10.0,
+    "zero_high": 11.25,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  }
+ },
+ "capsicum": {
+  "seedling": {
+   "air_temperature_c": {
+    "zero_low": 21.25,
+    "min": 22.0,
+    "opt_low": 22.75,
+    "opt_high": 24.25,
+    "max": 25.0,
+    "zero_high": 25.75,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 62.5,
+    "min": 65.0,
+    "opt_low": 67.5,
+    "opt_high": 72.5,
+    "max": 75.0,
+    "zero_high": 77.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.375,
+    "min": 5.5,
+    "opt_low": 5.625,
+    "opt_high": 5.875,
+    "max": 6.0,
+    "zero_high": 6.125,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 0.7,
+    "min": 0.8,
+    "opt_low": 0.9,
+    "opt_high": 1.1,
+    "max": 1.2,
+    "zero_high": 1.3,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 75.0,
+    "min": 100.0,
+    "opt_low": 125.0,
+    "opt_high": 175.0,
+    "max": 200.0,
+    "zero_high": 225.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 0.25,
+    "min": 1.0,
+    "opt_low": 1.75,
+    "opt_high": 3.25,
+    "max": 4.0,
+    "zero_high": 4.75,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "vegetative": {
+   "air_temperature_c": {
+    "zero_low": 21.0,
+    "min": 22.0,
+    "opt_low": 23.0,
+    "opt_high": 25.0,
+    "max": 26.0,
+    "zero_high": 27.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 56.25,
+    "min": 60.0,
+    "opt_low": 63.75,
+    "opt_high": 71.25,
+    "max": 75.0,
+    "zero_high": 78.75,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.375,
+    "min": 1.5,
+    "opt_low": 1.625,
+    "opt_high": 1.875,
+    "max": 2.0,
+    "zero_high": 2.125,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 150.0,
+    "min": 200.0,
+    "opt_low": 250.0,
+    "opt_high": 350.0,
+    "max": 400.0,
+    "zero_high": 450.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 300.0,
+    "min": 400.0,
+    "opt_low": 500.0,
+    "opt_high": 700.0,
+    "max": 800.0,
+    "zero_high": 900.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 2.5,
+    "min": 3.0,
+    "opt_low": 3.5,
+    "opt_high": 4.5,
+    "max": 5.0,
+    "zero_high": 5.5,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "flowering": {
+   "air_temperature_c": {
+    "zero_low": 21.0,
+    "min": 22.0,
+    "opt_low": 23.0,
+    "opt_high": 25.0,
+    "max": 26.0,
+    "zero_high": 27.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 57.5,
+    "min": 60.0,
+    "opt_low": 62.5,
+    "opt_high": 67.5,
+    "max": 70.0,
+    "zero_high": 72.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.625,
+    "min": 1.8,
+    "opt_low": 1.975,
+    "opt_high": 2.325,
+    "max": 2.5,
+    "zero_high": 2.675,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 500.0,
+    "min": 600.0,
+    "opt_low": 700.0,
+    "opt_high": 900.0,
+    "max": 1000.0,
+    "zero_high": 1100.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption; source typo '600 - 100ppm', read as 600-1000",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 3.25,
+    "min": 4.0,
+    "opt_low": 4.75,
+    "opt_high": 6.25,
+    "max": 7.0,
+    "zero_high": 7.75,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "fruiting": {
+   "air_temperature_c": {
+    "zero_low": 21.0,
+    "min": 22.0,
+    "opt_low": 23.0,
+    "opt_high": 25.0,
+    "max": 26.0,
+    "zero_high": 27.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 57.5,
+    "min": 60.0,
+    "opt_low": 62.5,
+    "opt_high": 67.5,
+    "max": 70.0,
+    "zero_high": 72.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.75,
+    "min": 2.0,
+    "opt_low": 2.25,
+    "opt_high": 2.75,
+    "max": 3.0,
+    "zero_high": 3.25,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 500.0,
+    "min": 600.0,
+    "opt_low": 700.0,
+    "opt_high": 900.0,
+    "max": 1000.0,
+    "zero_high": 1100.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "irrigation_events_per_day": {
+    "zero_low": 4.5,
+    "min": 5.0,
+    "opt_low": 5.5,
+    "opt_high": 6.5,
+    "max": 7.0,
+    "zero_high": 7.5,
+    "unit": "events/day",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  }
+ },
+ "iceberg_lettuce": {
+  "seedling": {
+   "air_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 62.5,
+    "min": 65.0,
+    "opt_low": 67.5,
+    "opt_high": 72.5,
+    "max": 75.0,
+    "zero_high": 77.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.375,
+    "min": 5.5,
+    "opt_low": 5.625,
+    "opt_high": 5.875,
+    "max": 6.0,
+    "zero_high": 6.125,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 0.425,
+    "min": 0.5,
+    "opt_low": 0.575,
+    "opt_high": 0.725,
+    "max": 0.8,
+    "zero_high": 0.875,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 87.5,
+    "min": 100.0,
+    "opt_low": 112.5,
+    "opt_high": 137.5,
+    "max": 150.0,
+    "zero_high": 162.5,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 350.0,
+    "min": 400.0,
+    "opt_low": 450.0,
+    "opt_high": 550.0,
+    "max": 600.0,
+    "zero_high": 650.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "vegetative": {
+   "air_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 56.25,
+    "min": 60.0,
+    "opt_low": 63.75,
+    "opt_high": 71.25,
+    "max": 75.0,
+    "zero_high": 78.75,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 0.7,
+    "min": 0.8,
+    "opt_low": 0.9,
+    "opt_high": 1.1,
+    "max": 1.2,
+    "zero_high": 1.3,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.0,
+    "min": 18.0,
+    "opt_low": 19.0,
+    "opt_high": 21.0,
+    "max": 22.0,
+    "zero_high": 23.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 125.0,
+    "min": 150.0,
+    "opt_low": 175.0,
+    "opt_high": 225.0,
+    "max": 250.0,
+    "zero_high": 275.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 300.0,
+    "min": 400.0,
+    "opt_low": 500.0,
+    "opt_high": 700.0,
+    "max": 800.0,
+    "zero_high": 900.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "flowering": {
+   "air_temperature_c": {
+    "zero_low": 15.0,
+    "min": 16.0,
+    "opt_low": 17.0,
+    "opt_high": 19.0,
+    "max": 20.0,
+    "zero_high": 21.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 57.5,
+    "min": 60.0,
+    "opt_low": 62.5,
+    "opt_high": 67.5,
+    "max": 70.0,
+    "zero_high": 72.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.1,
+    "min": 1.2,
+    "opt_low": 1.3,
+    "opt_high": 1.5,
+    "max": 1.6,
+    "zero_high": 1.7,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.5,
+    "min": 18.0,
+    "opt_low": 18.5,
+    "opt_high": 19.5,
+    "max": 20.0,
+    "zero_high": 20.5,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 175.0,
+    "min": 200.0,
+    "opt_low": 225.0,
+    "opt_high": 275.0,
+    "max": 300.0,
+    "zero_high": 325.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 300.0,
+    "min": 400.0,
+    "opt_low": 500.0,
+    "opt_high": 700.0,
+    "max": 800.0,
+    "zero_high": 900.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  },
+  "fruiting": {
+   "air_temperature_c": {
+    "zero_low": 15.0,
+    "min": 16.0,
+    "opt_low": 17.0,
+    "opt_high": 19.0,
+    "max": 20.0,
+    "zero_high": 21.0,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "relative_humidity_pct": {
+    "zero_low": 57.5,
+    "min": 60.0,
+    "opt_low": 62.5,
+    "opt_high": 67.5,
+    "max": 70.0,
+    "zero_high": 72.5,
+    "unit": "%",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ph": {
+    "zero_low": 5.25,
+    "min": 5.5,
+    "opt_low": 5.75,
+    "opt_high": 6.25,
+    "max": 6.5,
+    "zero_high": 6.75,
+    "unit": "-",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ec_ms_cm": {
+    "zero_low": 1.05,
+    "min": 1.2,
+    "opt_low": 1.35,
+    "opt_high": 1.65,
+    "max": 1.8,
+    "zero_high": 1.95,
+    "unit": "mS/cm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "water_temperature_c": {
+    "zero_low": 17.5,
+    "min": 18.0,
+    "opt_low": 18.5,
+    "opt_high": 19.5,
+    "max": 20.0,
+    "zero_high": 20.5,
+    "unit": "degC",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "ppfd": {
+    "zero_low": 175.0,
+    "min": 200.0,
+    "opt_low": 225.0,
+    "opt_high": 275.0,
+    "max": 300.0,
+    "zero_high": 325.0,
+    "unit": "umol/m2/s",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   },
+   "co2_ppm": {
+    "zero_low": 300.0,
+    "min": 400.0,
+    "opt_low": 500.0,
+    "opt_high": 700.0,
+    "max": 800.0,
+    "zero_high": 900.0,
+    "unit": "ppm",
+    "source": "range: company sheet (Basic crops Requirements.xlsx); optimal band and margin: our assumption",
+    "citation": ""
+   }
+  }
+ }
+}

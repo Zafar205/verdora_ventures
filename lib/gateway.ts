@@ -7,6 +7,7 @@ import {
   MIN_SWITCH_INTERVAL_S,
   NODES,
   POSITIONS,
+  inPhotoperiod,
   SENSORS,
   metricOf,
   sensorKey,
@@ -25,6 +26,10 @@ import {
   type Snapshot,
 } from "./model";
 import { can, permissionsFor, userFor } from "./rbac";
+import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
+import { PROFILE_NAME } from "./ml/features";
+import fs from "node:fs";
+import path from "node:path";
 
 const STEP_MS = 5000;
 const HISTORY_LEN = 360; // 30 min at 5 s
@@ -44,50 +49,91 @@ interface Store {
   profiles: Profiles;
   seq: number;
   msgs: number[]; // timestamps of recent messages
+  /** Crop sections per shed; the ML layer and the alert limits follow them. */
+  sections: Record<Shed, SectionCfg[]>;
+  /** What the actuators add on top of the recorded feed (fan cools, chiller cools the water, LED adds light). */
+  offsets: Record<Shed, Record<string, number>>;
+  offsetLog: Record<Shed, Map<number, Record<string, number>>>;
 }
 
 const g = globalThis as unknown as { __sustainAgro?: Store };
 
 const rnd = (a = 1) => (Math.random() - 0.5) * 2 * a;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 // Each station sees the shed slightly differently (ends vs. middle).
 const OFFSET: Record<Pos, Partial<Record<MetricId, number>>> = {
-  A: { temp: 0.7, humidity: -2, moisture: 1.5, n: 3, p: 1, k: 4 },
+  A: { temp: 0.6, humidity: -2, co2: -12, ph: 0.03, ec: -0.02, wtemp: 0.2 },
   M: {},
-  B: { temp: -0.7, humidity: 2, moisture: -1.5, n: -3, p: -1, k: -4 },
+  B: { temp: -0.6, humidity: 2, co2: 12, ph: -0.03, ec: 0.02, wtemp: -0.2 },
 };
 
 // Light varies proportionally (never negative at night).
-const LIGHT_FACTOR: Record<Pos, number> = { A: 1.08, M: 1, B: 0.92 };
+const LIGHT_FACTOR: Record<Pos, number> = { A: 1.06, M: 1, B: 0.94 };
 
-function defaultProfiles(): Profiles {
-  const limits = () => Object.fromEntries(METRICS.map((x) => [x.id, { ...x.limits }])) as Profiles["aeroponic"]["limits"];
-  return {
-    aeroponic: { crop: "Basil", limits: { ...limits(), humidity: { min: 60, max: 90 } } },
-    hydroponic: { crop: "Lettuce", limits: limits() },
-  };
+
+// Readings replay the recorded synthetic_v2 feed (hydro_ml), looped and aligned to Pakistan time of day,
+// so the dashboard and the ML layer see the same data and the demo runs with no laptop or Python.
+const COL: Record<MetricId, string> = {
+  temp: "air_temperature_c", humidity: "relative_humidity_pct", ppfd: "ppfd", co2: "co2_ppm",
+  ph: "ph", ec: "ec_ms_cm", wtemp: "water_temperature_c",
+};
+const ROOT_METRICS: MetricId[] = ["ph", "ec", "wtemp"];
+
+type CropProfiles = Record<string, Record<string, Record<string, { min: number; max: number }>>>;
+let cropProfiles: CropProfiles | null = null;
+const loadCropProfiles = () =>
+  (cropProfiles ??= JSON.parse(fs.readFileSync(path.join(process.cwd(), "ml-data", "profiles.json"), "utf8")) as CropProfiles);
+
+/** Alert limits for a shed from Verdora's crop sheet: climate where every section's range overlaps, root zone of the first section. */
+function profileFor(sections: SectionCfg[]): Profiles[Shed] {
+  const prof = loadCropProfiles();
+  const ranges = (sec: SectionCfg, m: MetricId) => prof[PROFILE_NAME[sec.crop] ?? sec.crop]?.[sec.stage]?.[COL[m]];
+  const limits = {} as Profiles[Shed]["limits"];
+  for (const mt of METRICS) {
+    const rs = (ROOT_METRICS.includes(mt.id) ? [sections[0]] : sections).map((x) => ranges(x, mt.id)).filter(Boolean) as { min: number; max: number }[];
+    if (!rs.length) { limits[mt.id] = { ...mt.limits }; continue; }
+    let lo = Math.max(...rs.map((r) => r.min)), hi = Math.min(...rs.map((r) => r.max));
+    if (lo >= hi) { lo = Math.min(...rs.map((r) => r.min)); hi = Math.max(...rs.map((r) => r.max)); } // no overlap: the ML panel warns
+    limits[mt.id] = { min: lo, max: hi };
+  }
+  const crops = [...new Set(sections.map((x) => CROPS[x.crop]?.label ?? x.crop))];
+  const stages = [...new Set(sections.map((x) => x.stage))];
+  return { crop: crops.join(" & "), stage: stages.map((x) => x[0].toUpperCase() + x.slice(1)).join(" / "), limits };
+}
+
+function defaultProfiles(sections: Record<Shed, SectionCfg[]>): Profiles {
+  return { aeroponic: profileFor(sections.aeroponic), hydroponic: profileFor(sections.hydroponic) };
+}
+
+/** Recorded value for a shed metric at time t, interpolated between the 5-minute rows. */
+function recorded(sections: SectionCfg[], m: MetricId, t: number) {
+  const unit = sections[0].unit; // climate and root zone of the first section, as the ML layer uses
+  const step = stepOf(t), frac = (t - step * DATA_STEP_MS) / DATA_STEP_MS;
+  const a = replayValue(unit, COL[m], step), b = replayValue(unit, COL[m], step + 1);
+  return a + (b - a) * frac;
 }
 
 function init(): Store {
   const now = Date.now();
-  const start = (): Record<MetricId, number> => ({
-    temp: 24, humidity: 65, light: 8000, moisture: 75, n: 150, p: 55, k: 220,
-  });
+  const sections = { aeroponic: DEFAULT_SECTIONS.aeroponic.map((x) => ({ ...x })), hydroponic: DEFAULT_SECTIONS.hydroponic.map((x) => ({ ...x })) };
+  const zero = () => ({ temp: 0, humidity: 0, ppfd: 0, co2: 0, ph: 0, ec: 0, wtemp: 0 });
   const st: Store = {
     t: now - HISTORY_LEN * STEP_MS,
     boot: now,
     mode: "manual",
-    shed: { aeroponic: start(), hydroponic: start() },
+    shed: { aeroponic: zero(), hydroponic: zero() },
     readings: {},
     history: Object.fromEntries(SENSORS.map((x) => [x.key, []])),
     actuators: ACTUATORS.map((a) => ({ id: a.id, on: false, override: false, lastChange: now - (HISTORY_LEN + 10) * STEP_MS, source: "boot" })),
     commands: [],
     alerts: new Map(),
     audit: [],
-    profiles: defaultProfiles(),
+    profiles: defaultProfiles(sections),
     seq: 1,
     msgs: [],
+    sections,
+    offsets: { aeroponic: {}, hydroponic: {} },
+    offsetLog: { aeroponic: new Map(), hydroponic: new Map() },
   };
   g.__sustainAgro = st;
   advance(st, now); // backfill history
@@ -102,31 +148,31 @@ const isOn = (st: Store, id: string) => st.actuators.find((a) => a.id === id)!.o
 // ---- physics + local rules -------------------------------------------------
 
 function step(st: Store, t: number) {
-  const dt = STEP_MS / 1000;
-  const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
-  const sun = Math.max(0, Math.sin(((hr - 6) / 12) * Math.PI));
-
   for (const node of NODES) {
     const v = st.shed[node.shed];
     const tag = node.shed === "aeroponic" ? "AER" : "HYD";
     const fan = isOn(st, `FAN-${tag}`);
     const lamp = isOn(st, `LGT-${tag}`);
-    const wet = ([1, 2, 3] as const).filter((r) => isOn(st, `WTR-${tag}-R${r}`)).length / 3; // fraction of rows watering
-    const mist = node.shed === "aeroponic" ? 0.9 : 0.15;
+    const chiller = isOn(st, `CHL-${tag}`);
+    const o = st.offsets[node.shed];
+    const decay = (k: string, r: number) => { o[k] = (o[k] ?? 0) * r; };
+    // The fan pulls air temperature and humidity down; the chiller pulls the reservoir down; both relax back when off.
+    if (fan) { o.air_temperature_c = Math.max(-4, (o.air_temperature_c ?? 0) - 0.01); o.relative_humidity_pct = Math.max(-12, (o.relative_humidity_pct ?? 0) - 0.03); }
+    else { decay("air_temperature_c", 0.995); decay("relative_humidity_pct", 0.995); }
+    if (chiller) o.water_temperature_c = Math.max(-10, (o.water_temperature_c ?? 0) - 0.006);
+    else decay("water_temperature_c", 0.998);
+    o.ppfd = lamp ? 120 : 0; // the LED bar adds ~120 µmol/m²/s
+    const log = st.offsetLog[node.shed];
+    log.set(stepOf(t), { ...o });
+    if (log.size > 320) log.delete(log.keys().next().value!);
 
-    v.light = sun * 30000 + (lamp ? 9000 : 0) + 500 + rnd(200);
-    v.temp += (22 + sun * 8 - v.temp) * 0.01 - (fan ? 0.12 : 0) * dt + rnd(0.05);
-    v.humidity += ((node.shed === "aeroponic" ? 68 : 60) - v.humidity) * 0.01 + wet * mist - (fan ? 0.12 : 0) * dt + rnd(0.15);
-    v.moisture = clamp(v.moisture + (wet * 0.45 - 0.045) * dt + rnd(0.02), 5, 98);
-    v.n += (150 - v.n) * 0.002 + rnd(0.15);
-    v.p += (55 - v.p) * 0.002 + rnd(0.08);
-    v.k += (220 - v.k) * 0.002 + rnd(0.15);
+    for (const mt of METRICS) v[mt.id] = recorded(st.sections[node.shed], mt.id, t) + (o[COL[mt.id]] ?? 0);
 
     // Sensing + validity check (what the node does before publishing).
     for (const mt of METRICS) {
       for (const pos of POSITIONS) {
         const key = sensorKey(node.id, pos.id, mt.id);
-        const base = mt.id === "light" ? v.light * LIGHT_FACTOR[pos.id] : v[mt.id] + (OFFSET[pos.id][mt.id] ?? 0);
+        const base = mt.id === "ppfd" ? v.ppfd * LIGHT_FACTOR[pos.id] : v[mt.id] + (OFFSET[pos.id][mt.id] ?? 0);
         const raw = Math.max(0, base + rnd(mt.noise));
         const ok = raw >= mt.valid[0] && raw <= mt.valid[1];
         st.readings[key] = { value: ok ? raw : null, ts: t, fault: !ok };
@@ -152,23 +198,31 @@ function drive(st: Store, id: string, on: boolean, t: number, source: ActuatorSt
 }
 
 function runRules(st: Store, t: number) {
-  if (st.mode !== "rule") return;
+  if (st.mode === "manual") return; // ML (advisory) keeps the local rules as the safety layer
   const free = (id: string) => !st.actuators.find((a) => a.id === id)!.override;
 
   for (const node of NODES) {
     const tag = node.shed === "aeroponic" ? "AER" : "HYD";
     const lim = st.profiles[node.shed].limits;
     // Rules act on the average of the valid stations, as in the design report.
-    const moist = shedStats(st.readings, node.id, "moisture").avg;
     const temp = shedStats(st.readings, node.id, "temp").avg;
+    const ppfd = shedStats(st.readings, node.id, "ppfd").avg;
+    const wtemp = shedStats(st.readings, node.id, "wtemp").avg;
+    if (wtemp != null && free(`CHL-${tag}`)) {
+      if (wtemp > lim.wtemp.max - 0.5) drive(st, `CHL-${tag}`, true, t, "rule");
+      else if (wtemp < (lim.wtemp.min + lim.wtemp.max) / 2) drive(st, `CHL-${tag}`, false, t, "rule");
+    }
 
-    if (moist != null) {
-      for (const r of [1, 2, 3]) {
-        const id = `WTR-${tag}-R${r}`;
-        if (!free(id)) continue;
-        if (moist < lim.moisture.min) drive(st, id, true, t, "rule");
-        else if (moist >= (lim.moisture.min + lim.moisture.max) / 2 + 5) drive(st, id, false, t, "rule");
-      }
+    // Row pumps run on a timed cycle: aeroponic misting 1 min in 5, hydroponic circulation 15 min in 30.
+    const [onMin, periodMin] = node.shed === "aeroponic" ? [1, 5] : [15, 30];
+    const running = (t / 60000) % periodMin < onMin;
+    for (const r of [1, 2, 3]) {
+      const id = `WTR-${tag}-R${r}`;
+      if (free(id)) drive(st, id, running, t, "rule");
+    }
+    if (ppfd != null && free(`LGT-${tag}`)) {
+      if (inPhotoperiod(t) && ppfd < lim.ppfd.min) drive(st, `LGT-${tag}`, true, t, "rule");
+      else if (!inPhotoperiod(t) || ppfd > lim.ppfd.min + 150) drive(st, `LGT-${tag}`, false, t, "rule");
     }
     if (temp != null && free(`FAN-${tag}`)) {
       if (temp > lim.temp.max - 2) drive(st, `FAN-${tag}`, true, t, "rule");
@@ -197,6 +251,7 @@ function updateAlerts(st: Store, t: number) {
       if (avg == null) continue;
       const lim = st.profiles[node.shed].limits[mt.id];
       const f = (n: number) => n.toFixed(mt.decimals);
+      if (mt.id === "ppfd" && !inPhotoperiod(t)) continue; // lights-off period
       if (avg < lim.min) raise(`${node.id}.${mt.id}:low`, "warn", node.id, `${where} low (avg ${f(avg)} ${mt.unit} < ${lim.min})`);
       else if (avg > lim.max) raise(`${node.id}.${mt.id}:high`, "warn", node.id, `${where} high (avg ${f(avg)} ${mt.unit} > ${lim.max})`);
       if (spread > mt.spread) raise(`${node.id}.${mt.id}:spread`, "warn", node.id, `${where}: stations disagree by ${f(spread)} ${mt.unit}, check sensors`);
@@ -286,7 +341,6 @@ export function sendCommand(role: Role, actuatorId: string, action: "on" | "off"
   };
 
   if (!can(role, "switch", def)) return reject(403, `Role "${role}" may not switch ${def.label}`, "denied");
-  if (st.mode === "ml") return reject(409, "ML mode is advisory-only until validated", "rejected");
   if (action !== "auto" && (now - a.lastChange) / 1000 < MIN_SWITCH_INTERVAL_S && a.on !== (action === "on")) {
     const wait = Math.ceil(MIN_SWITCH_INTERVAL_S - (now - a.lastChange) / 1000);
     return reject(429, `Switching protection: wait ${wait}s before changing ${def.label}`, "rejected");
@@ -311,7 +365,6 @@ export function setMode(role: Role, mode: OperatingMode): Result {
     pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "denied" });
     return { ok: false, status: 403, error: "Only an admin can change the operating mode" };
   }
-  if (mode === "ml") return { ok: false, status: 409, error: "ML mode is not validated yet" };
   st.mode = mode;
   pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "ok" });
   return { ok: true };
@@ -341,5 +394,41 @@ export function ackAlert(role: Role, id: string): Result {
   al.acknowledged = true;
   al.by = user;
   pushAudit(st, { ts: Date.now(), user, role, category: "alert", target: al.sensor, action: "acknowledge", outcome: "ok" });
+  return { ok: true };
+}
+
+// ---- ML advisory layer ------------------------------------------------------
+
+export function mlAdvice(shed: string, hours?: number): MlAdvice | null {
+  const st = store();
+  if (shed !== "hydroponic" && shed !== "aeroponic") return null;
+  const now = Date.now();
+  advance(st, now);
+  const offsets = (s: ShedId, step: number) => {
+    const o = st.offsetLog[s].get(step);
+    if (!o) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
+    return out;
+  };
+  return advise(shed, st.sections[shed], now, { hours, offsets });
+}
+
+/** Change the crop or stage of one section (crop specialist or admin). Alert limits follow. */
+export function setCrop(role: Role, shed: string, section: string, crop: string, stage: string): Result {
+  const st = store();
+  const user = userFor(role);
+  const target = `${shed}.${section}`;
+  if (!can(role, "editProfile")) {
+    pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "denied" });
+    return { ok: false, status: 403, error: "Only an admin or crop specialist can change crops" };
+  }
+  const secs = st.sections[shed as Shed];
+  const sec = secs?.find((x) => x.id === section);
+  if (!sec) return { ok: false, status: 404, error: "Unknown shed or section" };
+  if (!CROPS[crop]?.stages.includes(stage)) return { ok: false, status: 422, error: "Unknown crop or stage" };
+  sec.crop = crop; sec.stage = stage;
+  st.profiles[shed as Shed] = profileFor(secs);
+  pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "ok", detail: `${CROPS[crop].label}, ${stage}` });
   return { ok: true };
 }
