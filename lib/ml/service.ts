@@ -6,6 +6,7 @@ import path from "node:path";
 import { ACTUATOR_COLS, CLIMATE, HISTORY_STEPS, LOCAL_OFFSET_MIN, ROOT, WEATHER_COLS, lastRowFeatures, type Frame, type Profiles } from "./features";
 import { LIGHT_HOURS, recommend, type Curves, type SetpointRow, type Warning } from "./recommender";
 import { topReasons, type Reason } from "./explain";
+import { planIrrigation, type IrrigationPlan } from "./irrigation";
 import { predict, shap, type ModelFn } from "./trees";
 
 export const STEP_MS = 5 * 60000;
@@ -134,7 +135,7 @@ export type AdviceRow = SetpointRow & { model?: string; note?: string; reasons?:
 
 export interface MlAdvice {
   shed: ShedId; now: number; step: number; isDay: boolean; localTime: string; replayDate: string;
-  sections: { id: string; label: string; crop: string; stage: string; area_m2: number; dataCrop: string; daysInStage: number | null; setpoints: AdviceRow[] }[];
+  sections: { id: string; label: string; crop: string; stage: string; area_m2: number; dataCrop: string; daysInStage: number | null; setpoints: AdviceRow[]; irrigation: IrrigationPlan | null }[];
   climate: AdviceRow[]; warnings: Warning[]; forecast6h: Forecast | null;
   series: Record<string, SeriesSet>;
   models: { target: string; horizon_min: number; model: string; gain: number; mae: number }[];
@@ -225,6 +226,9 @@ export function advise(shed: ShedId, sections: SectionCfg[], now: number, opts: 
       id: s.id, label: s.label, crop: s.crop, stage: s.stage, area_m2: s.area_m2,
       dataCrop: data().replay[s.unit].crop, daysInStage: daysInStage(s, step),
       setpoints: merge(advice.sections[i].setpoints, sectionF[i]),
+      irrigation: planIrrigation(frames[i], s.crop, s.stage, data().profiles,
+        advice.sections[i].setpoints.find((r) => r.variable === "irrigation_events_per_day")?.setpoint ?? null,
+        { t1: climateF.air_temperature_c?.value, rh1: climateF.relative_humidity_pct?.value, t6: sixH?.value }),
     })),
     warnings: [...advice.warnings, ...(isDay ? [] : [{ type: "night", message: "Night: no setpoints for light and CO2." }])],
     forecast6h: sixH,

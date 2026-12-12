@@ -43,7 +43,7 @@ The UI only talks to the `/api/*` routes.
 | `GET /api/state` | Full snapshot (readings, actuators, alerts, audit, permissions) |
 | `GET /api/history?node=AER-01&metric=temp` | Last 30 min for the 3 stations |
 | `POST /api/commands` | `{actuator, action: "on" \| "off" \| "auto"}` |
-| `POST /api/mode` | `{mode: "manual" \| "ml"}` (admin only; ML is advisory: rules keep control) |
+| `POST /api/mode` | `{mode: "manual" \| "rule" \| "ml"}` (admin only; see "Operating modes") |
 | `GET /api/ml?shed=hydroponic&hours=6` | ML forecasts, setpoints, top-3 reasons, warnings, chart series |
 | `POST /api/crop` | `{shed, section, crop, stage}` (admin or crop specialist) |
 | `POST /api/profile` | `{shed, metric, min, max}` crop-profile limits |
@@ -52,6 +52,26 @@ The UI only talks to the `/api/*` routes.
 Role permissions (`lib/rbac.ts`) mirror the report's access matrix and are enforced in the API, not
 just by hiding buttons. The role is currently taken from an `x-role` header chosen in the UI —
 **demo auth only**; replace with a verified session/JWT (e.g. Cognito) in `lib/http.ts`.
+
+## Operating modes
+
+- **Manual:** only people switch actuators.
+- **Rules:** fixed thermostat-style rules: fan near the temperature maximum, chiller near the water maximum, grow light
+  below the PPFD minimum in daytime, row pumps on a timer (aeroponic 1 min in 5, hydroponic 15 min in 30).
+- **ML control (default):** actuators switch automatically from the sensor averages plus the ML layer, recomputed every
+  5-minute data step (`mlControl` in `lib/gateway.ts`):
+  - fan: on above the ML air-temperature setpoint + 0.5 °C, when the 1-hour forecast crosses the maximum, or when
+    humidity is over its maximum; off below setpoint − 0.5 °C;
+  - grow light (06:00–20:00): judged on daylight (reading minus the lamp's ~120 µmol/m²/s), on below the ML PPFD
+    setpoint only if the lamp won't push light over the crop maximum;
+  - water chiller: on above the ML water setpoint + 0.5 °C or when the 1-hour forecast crosses the maximum;
+  - row pumps: follow each section's irrigation plan (drip pulses at the planned times, or the aeroponic mist cycle).
+
+  Safety: crop hard limits act at once and beat the ML setpoint, a manual hold beats everything, switching protection
+  (10 s) always applies, and the fan, light and chiller keep a 3–5 minute minimum dwell between ML setpoint switches.
+  If the ML layer can't answer for a shed, that shed falls back to the Rules mode. Every ML switch of a fan, light or
+  chiller goes to the audit log with its reason, and the dashboard shows the reason under each actuator.
+  `npx tsx scripts/sim-control.ts 24` replays a day in Rules and in ML control and prints time inside the crop limits.
 
 ## ML advisory layer (`lib/ml/`, `components/MlPanel.tsx`)
 

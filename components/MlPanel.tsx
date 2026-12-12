@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ACTUATORS, type NodeDef, type Role, type Snapshot } from "@/lib/model";
 import { can } from "@/lib/rbac";
 import type { AdviceRow, MlAdvice, SeriesSet } from "@/lib/ml/service";
+import type { IrrigationPlan } from "@/lib/ml/irrigation";
 import { Card, Pill } from "./ui";
 
 type Act = (path: string, body: unknown, okMsg: string) => Promise<void>;
@@ -81,10 +82,10 @@ export default function MlPanel({ node, snap, role, act }: { node: NodeDef; snap
   const active = rows.find((r) => r.key === activeKey);
 
   return (
-    <Card title="ML advisory" right={
+    <Card title={snap.mode === "ml" ? "ML control" : "ML advice"} right={
       <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted">
         {data && <span className="num">Pakistan time {data.localTime} · replaying synthetic data from {new Date(data.replayDate).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}</span>}
-        <Pill tone={snap.mode === "ml" ? "ok" : "muted"}>{snap.mode === "ml" ? "Advisory mode on" : "Shown for reference"}</Pill>
+        <Pill tone={snap.mode === "ml" ? "ok" : "muted"}>{snap.mode === "ml" ? "Switching actuators automatically" : "Advice only in this mode"}</Pill>
       </div>
     }>
       {!data ? (
@@ -136,6 +137,15 @@ export default function MlPanel({ node, snap, role, act }: { node: NodeDef; snap
             </div>
           )}
 
+          <div>
+            <h3 className="mb-2 text-sm font-semibold">Irrigation schedule</h3>
+            <div className="grid gap-3 md:grid-cols-2">
+              {data.sections.map((sec) => sec.irrigation && (
+                <IrrigationCard key={sec.id} label={sec.label} crop={CROP_LABEL[sec.crop] ?? sec.crop} stage={stageLabel(sec.crop, sec.stage)} plan={sec.irrigation} localTime={data.localTime} />
+              ))}
+            </div>
+          </div>
+
           <div className="grid gap-3 md:grid-cols-2 min-[1720px]:grid-cols-3">
             {rows.map(({ key, where, row }) => (
               <AdviceCard key={key} where={where} row={row} selected={key === activeKey} onSelect={data.series[key] ? () => setChartKey(key) : undefined}
@@ -144,9 +154,9 @@ export default function MlPanel({ node, snap, role, act }: { node: NodeDef; snap
           </div>
 
           <p className="text-xs leading-relaxed text-muted">
-            Forecasts come from the trained hydro_ml models (scikit-learn and XGBoost gradient boosting), run inside this app.
+            Forecasts come from the trained hydro_ml XGBoost models (one per measurement), run inside this app.
             Each model beat a &ldquo;no change&rdquo; forecast on held-out weeks of synthetic data, by the percentage shown, but none is validated on Verdora&rsquo;s own sensors yet.
-            Setpoints come from the company ranges; the optimal band inside each range is our assumption. Advisory only: nothing switches from these suggestions unless a person does it.
+            Setpoints come from the company ranges; the optimal band inside each range is our assumption. In ML control mode the fan, grow light, water chiller and row pumps follow these setpoints, the 1-hour forecasts and the irrigation plans automatically. The crop limits, manual holds and 10 s switching protection always win. In Manual or Rules mode this is advice only.
             {data.forecast6h?.value != null && <> 6-hour air temperature forecast: <span className="num text-fg">{data.forecast6h.value.toFixed(1)} °C</span>.</>}
           </p>
         </div>
@@ -286,6 +296,60 @@ function ForecastChart({ s, v, now }: { s: SeriesSet; v: { label: string; unit: 
           </g>
         )}
       </svg>
+    </div>
+  );
+}
+
+const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+
+/** One section's irrigation plan: pulses on a 24 h line (drip) or the misting cycle (aeroponics). */
+function IrrigationCard({ label, crop, stage, plan, localTime }: { label: string; crop: string; stage: string; plan: IrrigationPlan; localTime: string }) {
+  const now = toMin(localTime);
+  const demandPct = Math.round((plan.demand - 1) * 100);
+  return (
+    <div className="rounded-2xl border border-line bg-panel2 p-3">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-sm font-medium">{label} · {crop}</span>
+        <span className="text-xs text-muted">{stage}</span>
+        <span className="ml-auto"><Pill>rule + forecast</Pill></span>
+      </div>
+      {plan.kind === "drip" ? (
+        <>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span><span className="num text-2xl font-semibold">{plan.eventsPerDay}</span> <span className="text-sm text-muted">pulses today · {plan.pulseMin} min each</span></span>
+            <span className="text-sm">Next: <span className="num font-semibold text-accent">{plan.next ?? `tomorrow ${plan.times?.[0] ?? ""}`}</span></span>
+          </div>
+          <div className="relative mt-3 h-8" aria-label={`Pulse times: ${plan.times?.join(", ")}`}>
+            <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-track" />
+            <div className="absolute top-3 h-2 rounded-l-full bg-black/15" style={{ left: 0, width: `${(6 / 24) * 100}%` }} />
+            <div className="absolute top-3 h-2 rounded-r-full bg-black/15" style={{ left: `${(19 / 24) * 100}%`, right: 0 }} />
+            {plan.times?.map((t) => {
+              const m = toMin(t), done = m <= now, isNext = t === plan.next;
+              return <span key={t} title={t} className={`absolute top-1.5 h-5 w-1.5 -translate-x-1/2 rounded-full ${isNext ? "bg-accent ring-2 ring-accent/40" : done ? "bg-muted/60" : "bg-fg/80"}`} style={{ left: `${(m / 1440) * 100}%` }} />;
+            })}
+            <span className="absolute top-0 h-8 w-px bg-warn" style={{ left: `${(now / 1440) * 100}%` }} title={`now ${localTime}`} />
+          </div>
+          <div className="num flex justify-between text-[11px] text-muted"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          <div className="num mt-2 flex flex-wrap gap-1.5 text-xs">
+            {plan.times?.map((t) => <span key={t} className={`rounded-full border px-2 py-0.5 ${t === plan.next ? "border-accent bg-accentsoft text-accent" : toMin(t) <= now ? "border-line text-muted line-through" : "border-line"}`}>{t}</span>)}
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            Company range {plan.range?.[0]}–{plan.range?.[1]}/day; {plan.baseEvents} on a typical day,{" "}
+            {demandPct === 0 ? "today is typical" : `today's demand is ${Math.abs(demandPct)}% ${demandPct > 0 ? "higher" : "lower"}`}: {plan.drivers}.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span><span className="num text-2xl font-semibold">{plan.pulseSec} s</span> <span className="text-sm text-muted">mist every</span> <span className="num text-lg font-semibold">{plan.dayIntervalMin} min</span> <span className="text-sm text-muted">by day</span></span>
+            <span className="text-sm text-muted">every <span className="num text-fg">{plan.nightIntervalMin} min</span> at night</span>
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            {demandPct === 0 ? "Today is a typical day" : `Today's demand is ${Math.abs(demandPct)}% ${demandPct > 0 ? "higher" : "lower"} than typical`}: {plan.drivers}.
+          </p>
+        </>
+      )}
+      <p className="mt-1 text-xs text-muted">{plan.basis} Assumed: {plan.assumed.join(" ")}</p>
     </div>
   );
 }

@@ -54,7 +54,7 @@ export interface Portal {
   name: string;
   pages: Page[];
   tabs: ActivityTab[];
-  /** Mode switch (manual / ML advisory). */
+  /** Mode switch (manual / rules / ML control). */
   modeControl: boolean;
 }
 
