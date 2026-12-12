@@ -19,6 +19,13 @@ const PIN: Record<NodeId, { x: number; y: number; side: "center" | "end"; photo:
 
 const CARD_METRICS: MetricId[] = ["temp", "humidity", "ppfd", "co2", "wtemp"];
 const TONE: Record<Level, string> = { ok: "var(--accent)", warn: "var(--warn)", crit: "var(--crit)" };
+const MODE_LABEL: Record<OperatingMode, string> = { manual: "Manual", rule: "Rules", ml: "ML control" };
+const MODE_HINT: Record<OperatingMode, string> = {
+  manual: "Only people switch actuators.",
+  rule: "Fixed local rules switch actuators (thermostat-style limits and pump timers).",
+  ml: "Actuators switch automatically from the sensor readings, the ML setpoints, the 1-hour forecasts and the irrigation plans. Crop limits and manual holds still win.",
+};
+
 /** Brighter variants for lines and rings, so charts stand out from the olive cards in dark mode. */
 const CHART_TONE: Record<Level, string> = { ok: "var(--chart-ok)", warn: "var(--chart-warn)", crit: "var(--chart-crit)" };
 const unitOf = (m: MetricDef) => (m.unit ? ` ${m.unit}` : "");
@@ -323,15 +330,15 @@ function ShedHeader({ node, snap, role, onSelect, act }: { node: NodeDef; snap: 
         ))}
       </div>
       {!PORTAL[role].modeControl ? (
-        <span className="rounded-full border border-line bg-panel2 px-3 py-1 text-sm text-muted">{snap.mode === "ml" ? "ML advisory mode" : "Manual mode"}</span>
+        <span className="rounded-full border border-line bg-panel2 px-3 py-1 text-sm text-muted">{MODE_LABEL[snap.mode]} mode</span>
       ) : <div role="radiogroup" aria-label="Operating mode" className="flex rounded-full border border-line bg-panel2 p-0.5 text-sm">
-        {(["manual", "ml"] as OperatingMode[]).map((m) => (
+        {(["manual", "rule", "ml"] as OperatingMode[]).map((m) => (
           <button key={m} role="radio" aria-checked={snap.mode === m}
             disabled={!snap.permissions.changeMode}
-            title={m === "ml" ? "Local rules keep control; the ML layer advises. Nothing switches from ML alone." : !snap.permissions.changeMode ? "Admin only" : "Only manual commands switch actuators"}
-            onClick={() => act("/api/mode", { mode: m }, `Mode set to ${m}`)}
+            title={!snap.permissions.changeMode ? "Admin only" : MODE_HINT[m]}
+            onClick={() => act("/api/mode", { mode: m }, `Mode set to ${MODE_LABEL[m]}`)}
             className={`rounded-full px-3 py-1 font-medium transition-colors disabled:cursor-not-allowed ${snap.mode === m ? "bg-accentsoft text-accent" : "text-muted enabled:hover:text-fg disabled:opacity-50"}`}>
-            {m === "ml" ? "ML (advisory)" : "Manual"}
+            {MODE_LABEL[m]}
           </button>
         ))}
       </div>}
@@ -445,14 +452,16 @@ function ActuatorRow({ def, state, snap, role, act }: { def: ActuatorDef; state:
   const lastCmd = snap.commands.find((c) => c.actuator === def.id && c.status !== "rejected");
   const pending = lastCmd?.status === "sent";
   const send = (action: "on" | "off" | "auto") => act("/api/commands", { actuator: def.id, action }, `${def.label}: ${action === "auto" ? "returned to auto" : `turned ${action}`}`);
-  const status = pending ? "Sending…" : state.override ? "Manual hold" : state.source === "rule" ? "Following rules" : "Auto";
+  const status = pending ? "Sending…" : state.override ? "Manual hold" : state.source === "ml" ? "ML control" : state.source === "rule" ? "Following rules" : "Auto";
+  const why = !state.override && (state.source === "ml" || state.source === "rule") ? state.reason : undefined;
 
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
       <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${state.on ? "bg-accentsoft text-accent" : "bg-panel2 text-muted"}`}><ActuatorIcon kind={def.kind} /></span>
       <div className="mr-auto min-w-0">
         <div className="truncate text-sm font-medium">{def.label}</div>
-        <div className="text-xs text-muted">{def.id} · <span className={state.override ? "text-warn" : ""}>{status}</span></div>
+        <div className="text-xs text-muted">{def.id} · <span className={state.override ? "text-warn" : state.source === "ml" ? "text-accent" : ""}>{status}</span></div>
+        {why && <div className="truncate text-xs text-muted" title={why}>{why}</div>}
       </div>
       {state.override && allowed && (
         <button onClick={() => send("auto")} className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted hover:text-fg">Return to auto</button>

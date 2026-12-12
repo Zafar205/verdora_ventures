@@ -29,8 +29,10 @@ import {
 import { withState } from "./db";
 import { rangeOverrides } from "./crops";
 import { can, permissionsFor } from "./rbac";
-import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
-import { PROFILE_NAME } from "./ml/features";
+import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, _internal, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
+import { LOCAL_OFFSET_MIN, PROFILE_NAME } from "./ml/features";
+import { LIGHT_HOURS } from "./ml/recommender";
+import { planIrrigation, type IrrigationPlan } from "./ml/irrigation";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -143,7 +145,7 @@ function hydrate(saved: Saved | null, now: number): Store {
   const st: Store = {
     t: 0,
     boot: saved?.boot ?? now,
-    mode: saved?.mode ?? "manual",
+    mode: saved?.mode ?? "ml",
     shed: { aeroponic: zero(), hydroponic: zero() },
     readings: {},
     history: Object.fromEntries(SENSORS.map((x) => [x.key, []])),
@@ -154,7 +156,7 @@ function hydrate(saved: Saved | null, now: number): Store {
     profiles: saved?.profiles ?? defaultProfiles(sections),
     seq: saved?.seq ?? 1,
     sections,
-    offsets: { aeroponic: {}, hydroponic: {} },
+    offsets: saved ? structuredClone(saved.offsets) : { aeroponic: {}, hydroponic: {} },
     offsetLog: { aeroponic: new Map(), hydroponic: new Map() },
   };
   // Rebuild the last 30 minutes quietly (no rules, no alerts, no audit) with the saved actuator states, so charts
@@ -163,7 +165,6 @@ function hydrate(saved: Saved | null, now: number): Store {
   let bt = startT - HISTORY_LEN * STEP_MS;
   for (let i = 0; i < HISTORY_LEN; i++) { bt += STEP_MS; step(st, bt, true); }
   st.t = startT;
-  if (saved) st.offsets = saved.offsets;
   return st;
 }
 
@@ -206,11 +207,15 @@ function step(st: Store, t: number, quiet = false) {
     const o = st.offsets[node.shed];
     const decay = (k: string, r: number) => { o[k] = (o[k] ?? 0) * r; };
     // The fan pulls air temperature and humidity down; the chiller pulls the reservoir down; both relax back when off.
-    if (fan) { o.air_temperature_c = Math.max(-4, (o.air_temperature_c ?? 0) - 0.01); o.relative_humidity_pct = Math.max(-12, (o.relative_humidity_pct ?? 0) - 0.03); }
-    else { decay("air_temperature_c", 0.995); decay("relative_humidity_pct", 0.995); }
-    if (chiller) o.water_temperature_c = Math.max(-10, (o.water_temperature_c ?? 0) - 0.006);
-    else decay("water_temperature_c", 0.998);
-    o.ppfd = lamp ? 120 : 0; // the LED bar adds ~120 µmol/m²/s
+    // The quiet rebuild in hydrate() replays history with the saved offsets held fixed: letting the physics run there
+    // would pile 30 minutes of fan or chiller effect onto the readings on every request.
+    if (!quiet) {
+      if (fan) { o.air_temperature_c = Math.max(-4, (o.air_temperature_c ?? 0) - 0.01); o.relative_humidity_pct = Math.max(-12, (o.relative_humidity_pct ?? 0) - 0.03); }
+      else { decay("air_temperature_c", 0.995); decay("relative_humidity_pct", 0.995); }
+      if (chiller) o.water_temperature_c = Math.max(-10, (o.water_temperature_c ?? 0) - 0.006);
+      else decay("water_temperature_c", 0.998);
+    }
+    o.ppfd = lamp ? LAMP_PPFD : 0; // the LED bar adds ~120 µmol/m²/s
     const log = st.offsetLog[node.shed];
     log.set(stepOf(t), { ...o });
     if (log.size > 320) log.delete(log.keys().next().value!);
@@ -237,26 +242,35 @@ function step(st: Store, t: number, quiet = false) {
   updateAlerts(st, t);
 }
 
-function drive(st: Store, id: string, on: boolean, t: number, source: ActuatorState["source"]) {
+function drive(st: Store, id: string, on: boolean, t: number, source: ActuatorState["source"], reason?: string) {
   const a = st.actuators.find((x) => x.id === id)!;
   if (a.on === on) return;
   if ((t - a.lastChange) / 1000 < MIN_SWITCH_INTERVAL_S) return; // switching protection
   a.on = on;
   a.lastChange = t;
   a.source = source;
+  a.reason = reason;
+  // Pumps cycle all day; only the climate actuators go to the audit log, so it stays readable.
+  if (reason && source === "ml" && !id.startsWith("WTR-")) {
+    pushAudit(st, { ts: t, user: "ML controller", role: "admin", category: "control", target: id, action: `ML ${on ? "on" : "off"}`, outcome: "ok", detail: reason });
+  }
 }
 
 function runRules(st: Store, t: number) {
-  if (st.mode === "manual") return; // ML (advisory) keeps the local rules as the safety layer
+  if (st.mode === "manual") return; // only people switch actuators
   const free = (id: string) => !st.actuators.find((a) => a.id === id)!.override;
 
   for (const node of NODES) {
     const tag = node.shed === "aeroponic" ? "AER" : "HYD";
     const lim = st.profiles[node.shed].limits;
     // Rules act on the average of the valid stations, as in the design report.
-    const temp = shedStats(st.readings, node.id, "temp").avg;
-    const ppfd = shedStats(st.readings, node.id, "ppfd").avg;
-    const wtemp = shedStats(st.readings, node.id, "wtemp").avg;
+    const avg = (m: MetricId) => shedStats(st.readings, node.id, m).avg;
+    const temp = avg("temp"), rh = avg("humidity"), ppfd = avg("ppfd"), wtemp = avg("wtemp");
+    // ML mode: the ML setpoints, 1-hour forecasts and irrigation plans drive the actuators. If the ML layer has no
+    // answer (e.g. missing data), this shed falls back to the fixed rules below.
+    const ml = st.mode === "ml" ? mlTargets(st, node.shed, t) : null;
+    if (ml) { mlControl(st, node.shed, tag, t, ml, { temp, rh, ppfd, wtemp }, free); continue; }
+
     if (wtemp != null && free(`CHL-${tag}`)) {
       if (wtemp > lim.wtemp.max - 0.5) drive(st, `CHL-${tag}`, true, t, "rule");
       else if (wtemp < (lim.wtemp.min + lim.wtemp.max) / 2) drive(st, `CHL-${tag}`, false, t, "rule");
@@ -276,6 +290,132 @@ function runRules(st: Store, t: number) {
     if (temp != null && free(`FAN-${tag}`)) {
       if (temp > lim.temp.max - 2) drive(st, `FAN-${tag}`, true, t, "rule");
       else if (temp < lim.temp.max - 4) drive(st, `FAN-${tag}`, false, t, "rule");
+    }
+  }
+}
+
+// ---- ML control -------------------------------------------------------------
+// What the ML layer wants for one shed at one 5-minute data step: setpoints and 1-hour forecasts from the
+// recommender, plus each section's irrigation plan. Computed once per step and shed, then reused by every 5 s tick.
+
+interface Target { sp: number; f: number | null }
+interface MlTargets { climate: Record<string, Target>; root: Record<string, Target>; irrigation: (IrrigationPlan | null)[] }
+const mlMemo = new Map<string, MlTargets | null>();
+
+function offsetsFor(st: Store) {
+  return (s: ShedId, step: number) => {
+    const o = st.offsetLog[s].get(step);
+    if (!o) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
+    return out;
+  };
+}
+
+function mlTargets(st: Store, shed: Shed, t: number): MlTargets | null {
+  const step = stepOf(t);
+  const secs = st.sections[shed];
+  const key = `${shed}|${step}|${secs.map((x) => `${x.crop}:${x.stage}`).join(",")}`;
+  if (mlMemo.has(key)) return mlMemo.get(key)!;
+  let out: MlTargets | null = null;
+  try {
+    const { frames, climateF, advice } = _internal.stepAdvice(shed, secs, step, false, offsetsFor(st));
+    const six = _internal.forecastAt(frames[0], secs[0], step, ["air_temperature_c"], false, 360).air_temperature_c;
+    const pick = (rows: { variable: string; setpoint: number; forecast_60min: number | null }[]) =>
+      Object.fromEntries(rows.map((r) => [r.variable, { sp: r.setpoint, f: r.forecast_60min }]));
+    out = {
+      climate: pick(advice.climate),
+      root: pick(advice.sections[0]?.setpoints ?? []), // the reservoir sensors sit in the first section, as for the alerts
+      irrigation: secs.map((s, i) => planIrrigation(frames[i], s.crop, s.stage, _internal.data().profiles,
+        advice.sections[i].setpoints.find((r) => r.variable === "irrigation_events_per_day")?.setpoint ?? null,
+        { t1: climateF.air_temperature_c?.value, rh1: climateF.relative_humidity_pct?.value, t6: six?.value })),
+    };
+  } catch (e) {
+    console.error("[ml-control]", (e as Error).message);
+  }
+  mlMemo.set(key, out);
+  if (mlMemo.size > 400) mlMemo.delete(mlMemo.keys().next().value!);
+  return out;
+}
+
+/** Minimum time between ML-setpoint switches per actuator kind (hard-limit switches ignore it). */
+const ML_DWELL_MS: Record<string, number> = { FAN: 3 * 60000, CHL: 5 * 60000, LGT: 5 * 60000 };
+/** What the grow light adds (matches the simulator; set it from the real lamp's spec when the hardware is in). */
+const LAMP_PPFD = 120;
+const localMin = (t: number) => (((t / 60000 + LOCAL_OFFSET_MIN) % 1440) + 1440) % 1440;
+const f1 = (x: number) => x.toFixed(1);
+
+/**
+ * Turns the ML targets into switch decisions. Each actuator has an ON test and an OFF test with a gap between them
+ * (hysteresis), so it doesn't chatter. The crop's hard limits still win over the ML setpoint, a manual hold still
+ * wins over everything (free()), and drive() keeps the 10 s switching protection.
+ */
+function mlControl(st: Store, shed: Shed, tag: string, t: number, ml: MlTargets,
+  r: { temp: number | null; rh: number | null; ppfd: number | null; wtemp: number | null }, free: (id: string) => boolean) {
+  const lim = st.profiles[shed].limits;
+  const T = ml.climate.air_temperature_c, L = ml.climate.ppfd, W = ml.root.water_temperature_c;
+  // A hard-limit decision acts at once; an ML-setpoint decision also waits for a minimum dwell time, so the fan and
+  // the chiller's compressor aren't cycled every few minutes around the setpoint.
+  const set = (id: string, on: boolean, why: string, hard = false) => {
+    if (!free(id)) return;
+    const a = st.actuators.find((x) => x.id === id)!;
+    if (!hard && a.on !== on && t - a.lastChange < (ML_DWELL_MS[id.slice(0, 3)] ?? 0)) return;
+    drive(st, id, on, t, "ml", why);
+  };
+  const isOnNow = (id: string) => st.actuators.find((x) => x.id === id)!.on;
+
+  // Fan: cools and dries the air.
+  if (r.temp != null && T) {
+    const fanId = `FAN-${tag}`;
+    const humid = r.rh != null && r.rh > lim.humidity.max;
+    if (r.temp >= lim.temp.max) set(fanId, true, `air ${f1(r.temp)} °C at or above the ${lim.temp.max} °C limit`, true);
+    else if (r.temp < lim.temp.min) set(fanId, false, `air ${f1(r.temp)} °C below the ${lim.temp.min} °C limit`, true);
+    else if (T.f != null && T.f > lim.temp.max && r.temp >= T.sp - 0.5) set(fanId, true, `forecast ${f1(T.f)} °C in 1 h, above the ${lim.temp.max} °C limit`);
+    else if (r.temp > T.sp + 0.5) set(fanId, true, `air ${f1(r.temp)} °C above the ML setpoint ${f1(T.sp)} °C`);
+    else if (humid && r.temp > lim.temp.min + 1) set(fanId, true, `humidity ${r.rh!.toFixed(0)}% above the ${lim.humidity.max}% limit`);
+    else if (r.temp < T.sp - 0.5 && !humid)
+      set(fanId, false, `air ${f1(r.temp)} °C back below the ML setpoint ${f1(T.sp)} °C`);
+  }
+
+  // Grow light: daytime only. Judged on the natural light (reading minus the lamp's own share), and only switched on
+  // when the lamp won't push the shed over the crop's maximum.
+  if (r.ppfd != null) {
+    const lightId = `LGT-${tag}`;
+    const target = L?.sp ?? lim.ppfd.min;
+    const natural = r.ppfd - (isOnNow(lightId) ? LAMP_PPFD : 0);
+    const fits = natural + LAMP_PPFD <= lim.ppfd.max;
+    if (!inPhotoperiod(t)) set(lightId, false, "outside the 06:00 to 20:00 photoperiod", true);
+    else if (natural < lim.ppfd.min) set(lightId, true, `daylight ${natural.toFixed(0)} below the ${lim.ppfd.min} µmol/m²/s minimum`, true);
+    else if (natural < target - 30 && fits) set(lightId, true, `daylight ${natural.toFixed(0)} below the ML setpoint ${target.toFixed(0)} µmol/m²/s`);
+    else if (natural >= target || !fits) set(lightId, false, !fits ? `lamp would push light over the ${lim.ppfd.max} µmol/m²/s maximum` : `daylight ${natural.toFixed(0)} reaches the ML setpoint ${target.toFixed(0)} µmol/m²/s`);
+  }
+
+  // Water chiller: cools the nutrient reservoir.
+  if (r.wtemp != null && W) {
+    const chlId = `CHL-${tag}`;
+    if (r.wtemp >= lim.wtemp.max) set(chlId, true, `water ${f1(r.wtemp)} °C at or above the ${lim.wtemp.max} °C limit`, true);
+    else if (r.wtemp <= lim.wtemp.min) set(chlId, false, `water ${f1(r.wtemp)} °C at or below the ${lim.wtemp.min} °C limit`, true);
+    else if (W.f != null && W.f > lim.wtemp.max && r.wtemp >= W.sp - 0.5) set(chlId, true, `water forecast ${f1(W.f)} °C in 1 h, above the ${lim.wtemp.max} °C limit`);
+    else if (r.wtemp > W.sp + 0.5) set(chlId, true, `water ${f1(r.wtemp)} °C above the ML setpoint ${f1(W.sp)} °C`);
+    else if (r.wtemp < W.sp - 0.5) set(chlId, false, `water ${f1(r.wtemp)} °C back below the ML setpoint ${f1(W.sp)} °C`);
+  }
+
+  // Row pumps follow each section's irrigation plan. Rows without their own section use the last section's plan.
+  const now = localMin(t), secOfDay = Math.floor(now * 60);
+  for (const row of [1, 2, 3]) {
+    const id = `WTR-${tag}-R${row}`;
+    const plan = ml.irrigation[Math.min(row, ml.irrigation.length) - 1];
+    if (!plan) continue;
+    if (plan.kind === "drip" && plan.times && plan.pulseMin) {
+      const hit = plan.times.find((hm) => { const [h, m] = hm.split(":").map(Number); const d = now - (h * 60 + m); return d >= 0 && d < plan.pulseMin!; });
+      set(id, !!hit, hit ? `irrigation pulse ${hit} (${plan.eventsPerDay} today, ${plan.pulseMin} min each)` : "between irrigation pulses");
+    } else if (plan.kind === "mist" && plan.dayIntervalMin && plan.nightIntervalMin && plan.pulseSec) {
+      const hour = Math.floor(now / 60), day = hour >= LIGHT_HOURS[0] && hour < LIGHT_HOURS[1];
+      const every = (day ? plan.dayIntervalMin : plan.nightIntervalMin) * 60;
+      // The gateway ticks every 5 s and switching protection needs 10 s, so a mist burst lasts at least 15 s.
+      const burst = Math.max(plan.pulseSec, MIN_SWITCH_INTERVAL_S + STEP_MS / 1000);
+      const on = secOfDay % every < burst;
+      set(id, on, on ? `mist burst (every ${every / 60} min ${day ? "by day" : "at night"})` : "between mist bursts");
     }
   }
 }
@@ -444,19 +584,12 @@ export function ackAlert(actor: Actor, id: string): Promise<Result> {
   });
 }
 
-// ---- ML advisory layer ------------------------------------------------------
+// ---- ML advice for the dashboard panel ------------------------------------------------------
 
 export function mlAdvice(shed: string, hours?: number): Promise<MlAdvice | null> {
   return run((st, now) => {
     if (shed !== "hydroponic" && shed !== "aeroponic") return null;
-    const offsets = (s: ShedId, step: number) => {
-      const o = st.offsetLog[s].get(step);
-      if (!o) return {};
-      const out: Record<string, number> = {};
-      for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
-      return out;
-    };
-    return advise(shed, st.sections[shed], now, { hours, offsets });
+    return advise(shed, st.sections[shed], now, { hours, offsets: offsetsFor(st) });
   });
 }
 

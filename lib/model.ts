@@ -50,7 +50,8 @@ export const METRICS: MetricDef[] = [
 
 /** Grow-light photoperiod (local hours). PPFD limits only apply inside it. */
 export const PHOTOPERIOD: [number, number] = [6, 20];
-export const inPhotoperiod = (t: number) => { const h = new Date(t).getHours(); return h >= PHOTOPERIOD[0] && h < PHOTOPERIOD[1]; };
+/** Judged in Pakistan time (UTC+5, no daylight saving), so a server on UTC (EC2) and a browser anywhere agree. */
+export const inPhotoperiod = (t: number) => { const h = new Date(t + 5 * 3600_000).getUTCHours(); return h >= PHOTOPERIOD[0] && h < PHOTOPERIOD[1]; };
 
 export const metricOf = (id: MetricId) => METRICS.find((x) => x.id === id)!;
 
@@ -130,7 +131,9 @@ export interface ActuatorState {
   override: boolean;
   lastChange: number;
   /** who/what last drove it */
-  source: "rule" | "manual" | "boot";
+  source: "rule" | "ml" | "manual" | "boot";
+  /** Why the rules or the ML controller last switched it (shown on the dashboard). */
+  reason?: string;
 }
 
 export interface CommandRecord {

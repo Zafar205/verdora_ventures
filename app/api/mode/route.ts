@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   const a = await authorize(req);
   if (isResponse(a)) return a;
   const b = await req.json().catch(() => null);
-  if (!b || !["manual", "ml"].includes(b.mode)) return fail(400, "Bad request");
+  if (!b || !["manual", "rule", "ml"].includes(b.mode)) return fail(400, "Bad request");
   const r = await setMode(a, b.mode);
   return r.ok ? Response.json({ ok: true }) : fail(r.status, r.error);
 }
