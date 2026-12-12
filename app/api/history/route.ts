@@ -1,12 +1,14 @@
 import type { NextRequest } from "next/server";
 import { history } from "@/lib/gateway";
-import { fail } from "@/lib/http";
+import { authorize, fail, isResponse } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/history?node=AER-01&metric=temp → { A: [...], M: [...], B: [...] } */
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
+  const a = await authorize(req);
+  if (isResponse(a)) return a;
   const q = req.nextUrl.searchParams;
-  const h = history(q.get("node") ?? "", q.get("metric") ?? "");
+  const h = await history(q.get("node") ?? "", q.get("metric") ?? "");
   return h ? Response.json(h) : fail(404, "Unknown sensor");
 }

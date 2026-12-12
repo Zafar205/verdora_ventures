@@ -1,0 +1,23 @@
+# Install: sudo cp deploy/ec2/sustain-agro.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now sustain-agro
+# Settings (DATABASE_URL etc.) come from /home/ec2-user/sustain_agro/.env.local, which Next.js loads itself.
+[Unit]
+Description=Verdora OS (Sustain Agro dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/sustain_agro
+Environment=NODE_ENV=production
+# Listen on localhost only: nginx is the only thing exposed to the internet.
+ExecStart=/usr/bin/npm start -- --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=3
+# Basic hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

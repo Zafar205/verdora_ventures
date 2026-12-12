@@ -119,3 +119,104 @@ curl -X POST http://localhost:3000/api/surveillance/events \
 `.env.local`. Your CV code decides what counts as a "round" (e.g. a person passing all three rows) and sends
 `round_completed`; this app only tracks the timing. In development, operators can also simulate events from the
 page; that path is disabled in production builds.
+
+## Authentication & roles
+
+Sign-up, login, forgot/reset password, change password and role-based access, all enforced on the server.
+
+- **Users** live in PostgreSQL (`DATABASE_URL`; tables are created on first start).
+  In development, leave it unset and users go to a local file, `.data/auth.json` (git-ignored).
+- **Sessions** are random tokens in an `HttpOnly`, `SameSite=Lax` cookie; only a SHA-256 hash is stored, so a
+  database leak can't be replayed. Role or status changes and password resets take effect on the next request.
+- **Passwords** use scrypt (Node built-in); minimum 10 characters with letters and numbers.
+- **First admin:** set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` for the first start, then remove the
+  password. A dev admin is already in the git-ignored `.env.local`.
+- **Sign-up** (`SIGNUP_MODE`): `approval` (default, new accounts are viewers and wait for an admin), `open`, or `closed`.
+  Nobody picks their own role; admins assign roles at **Users** (`/admin/users`).
+- **Access:** every API route calls `authorize()` (`lib/http.ts`); pages call `requirePage()`. `proxy.ts` only does an
+  optimistic redirect to `/login`. Which pages a role sees is `PORTAL` in `lib/rbac.ts`; which actions it can do is `MATRIX`.
+- **Brute force:** 8 failed logins per account per 15 minutes; sign-up and reset requests are throttled too.
+  Counters are stored in the database, so they hold across serverless instances.
+- **Password reset email:** set `SMTP_*` (AWS SES SMTP credentials work) and `APP_URL`. Without SMTP, links print to the
+  server log in development only.
+
+### Deploying on EC2 with RDS (recommended for this project)
+
+Your RDS instance only accepts connections from the EC2 instance it was created with, so the app runs **on that EC2
+instance** and talks to RDS over the private network. nginx terminates HTTPS in front of it. Files are in `deploy/ec2/`.
+
+**One-time AWS setup**
+
+1. **Elastic IP:** the instance's auto-assigned public IP changes when it is stopped and started. EC2 → Elastic IPs →
+   Allocate → Associate with the instance, then use that address.
+2. **Domain + HTTPS:** point a DNS A record at the Elastic IP. Browsers drop the login cookie on plain `http://`, so a
+   certificate is required (certbot, below, is free). No domain? `13-48-85-61.sslip.io` (your IP with dashes) resolves to
+   the IP and works with certbot.
+3. **EC2 security group:** allow inbound 80 and 443 from anywhere and 22 (SSH) from your IP only. Do **not** open 3000.
+   The RDS security group already allows the EC2 instance on 5432.
+
+**On the instance** (`ssh -i your-key.pem ec2-user@<elastic-ip>`)
+
+```bash
+sudo dnf install -y git nginx nodejs20 nodejs20-npm   # Amazon Linux 2023; any Node >= 20.9 works
+git clone git@github.com:Zafar205/verdora_ventures.git sustain_agro && cd sustain_agro
+curl -o ~/global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+cp .env.example .env.local && chmod 600 .env.local && nano .env.local     # see below
+sudo cp deploy/ec2/sustain-agro.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo cp deploy/ec2/nginx.conf /etc/nginx/conf.d/sustain-agro.conf          # edit server_name first
+sudo systemctl enable --now nginx
+sudo dnf install -y certbot python3-certbot-nginx && sudo certbot --nginx -d YOUR.DOMAIN
+bash deploy/ec2/deploy.sh && sudo systemctl enable sustain-agro
+```
+
+`.env.local` on the server:
+
+```
+DATABASE_URL=postgres://postgres:YOUR_RDS_PASSWORD@verdora-database.cn6ww4geebgp.eu-north-1.rds.amazonaws.com:5432/postgres
+DATABASE_CA_FILE=/home/ec2-user/global-bundle.pem
+BOOTSTRAP_ADMIN_EMAIL=you@example.com
+BOOTSTRAP_ADMIN_PASSWORD=a-long-passphrase-with-1-number
+APP_URL=https://YOUR.DOMAIN
+TRUST_PROXY=true
+SURVEILLANCE_TOKEN=a-long-random-string
+# SMTP_* for password-reset emails (AWS SES SMTP credentials work), see .env.example
+```
+
+Don't add `?sslmode=...` to `DATABASE_URL` when using `DATABASE_CA_FILE`: the URL setting would override the certificate
+check. After the first sign-in, delete `BOOTSTRAP_ADMIN_PASSWORD` and restart (`sudo systemctl restart sustain-agro`).
+Update later with `bash deploy/ec2/deploy.sh`. Logs: `journalctl -u sustain-agro -f`.
+
+**Developing on your laptop:** RDS is not reachable from the internet, and an SSH tunnel to `localhost` fails
+certificate verification (the certificate names the RDS host). Leave `DATABASE_URL` unset locally; the app then uses an
+in-memory state and a local file for users.
+
+### Alternative: Vercel
+
+Everything that must be shared between requests (users, sessions, rate limits, gateway/actuator state, audit log,
+surveillance events) lives in Postgres, because Vercel runs each request on a short-lived instance with no shared
+memory and a read-only disk. Without `DATABASE_URL` the app refuses to start in production.
+
+1. **Create a database Vercel can reach.** Your RDS instance sits inside a private AWS network, so Vercel's servers
+   can't connect to it. Use **Neon** (Vercel dashboard → Storage → Create → Neon, free tier) and connect it to the
+   project; it injects `DATABASE_URL` for you. Pick the region closest to your functions. Use the *pooled*
+   connection string (host contains `-pooler`).
+2. **Import the repo** at vercel.com/new (framework: Next.js, nothing else to configure).
+3. **Set environment variables** (Project → Settings → Environment Variables), see `.env.example`:
+   - `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`: creates the first admin on first start. Deploy, sign
+     in, then **delete the password variable** and redeploy.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: needed for password-reset emails
+     (AWS SES SMTP credentials work). Without SMTP, reset emails are not sent in production.
+   - `SURVEILLANCE_TOKEN`: shared secret for your CV service's `x-cv-token` header.
+   - Optional: `SIGNUP_MODE`, `APP_URL` (custom domain; otherwise the Vercel URL is used).
+4. **Deploy.** Tables are created on first request. HTTPS and Secure cookies are automatic.
+
+Things worth knowing on Vercel:
+
+- The simulated gateway is rebuilt from the saved control state on each request (about 30 ms), so every user sees the
+  same actuators, commands and audit log. Real gateway data later replaces it (see "Going live").
+- Passwords reset and sign-in limits are stored in the database, so they hold across instances.
+- Stay on Neon's free tier? It sleeps when idle, so the first request after a quiet period can take a second or two.
+- Preview deployments get their own URL and share whatever `DATABASE_URL` you give them. Point previews at a separate
+  Neon branch/database if you don't want test sign-ups in production data.
+- If you'd rather keep RDS, it must be publicly accessible with SSL (and Vercel has no fixed IPs to allow-list), so
+  Neon or Supabase is the safer choice.

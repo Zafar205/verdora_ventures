@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
 import { EVENT_TYPES, SHEDS, ingest, type EventType } from "@/lib/surveillance";
-import { can } from "@/lib/rbac";
-import { fail, roleOf } from "@/lib/http";
+import { authorize, fail, isResponse } from "@/lib/http";
 import type { Shed } from "@/lib/model";
 
 /**
@@ -16,10 +15,14 @@ export async function POST(req: NextRequest) {
 
   const token = process.env.SURVEILLANCE_TOKEN;
   const viaCv = !!token && req.headers.get("x-cv-token") === token;
-  const simulated = process.env.NODE_ENV !== "production" && can(roleOf(req), "switch") && b.type !== "round_overdue";
-  if (!viaCv && !simulated) return fail(403, "Not allowed to report surveillance events");
+  if (!viaCv) {
+    // No valid CV token: only a signed-in operator/admin may simulate detections, and never in production.
+    if (process.env.NODE_ENV === "production" || b.type === "round_overdue") return fail(403, "Not allowed to report surveillance events");
+    const a = await authorize(req, { page: "surveillance", action: "switch" });
+    if (isResponse(a)) return a;
+  }
 
-  ingest(
+  await ingest(
     {
       type: b.type as EventType,
       shed: b.shed as Shed,

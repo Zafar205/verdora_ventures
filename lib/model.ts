@@ -197,4 +197,11 @@ export type Action =
   | "switch"
   | "editProfile"
   | "changeMode"
-  | "viewAudit";
+  | "viewAudit"
+  | "manageUsers";
+
+/** Who is performing an action, as recorded in the audit log. */
+export interface Actor {
+  name: string;
+  role: Role;
+}

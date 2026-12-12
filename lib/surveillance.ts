@@ -1,5 +1,6 @@
 // CCTV / computer-vision module state. Your CV service reports detections by POSTing
 // to /api/surveillance/events; until then the page can simulate them (see README).
+import { withState } from "./db";
 import type { Level, Shed } from "./model";
 
 export type EventType = "person_detected" | "round_completed" | "door_open" | "door_closed" | "round_overdue";
@@ -65,41 +66,48 @@ interface Store {
   lastRound: Record<Shed, number | null>;
   lastPerson: Record<Shed, number>;
   overdueLogged: Record<Shed, number | null>;
-  acked: Set<string>;
+  acked: string[];
   events: SurvEvent[];
   seq: number;
   fromCv: boolean;
 }
 
-const g = globalThis as unknown as { __sustainSurv?: Store };
-
-function store(): Store {
-  if (!g.__sustainSurv) {
-    const now = Date.now();
-    g.__sustainSurv = {
-      doorOpenSince: { aeroponic: null, hydroponic: null },
-      // Demo start: aeroponic checked recently, hydroponic overdue, so the alert path is visible.
-      lastRound: { aeroponic: now - 14 * 60000, hydroponic: now - 71 * 60000 },
-      lastPerson: { aeroponic: 0, hydroponic: 0 },
-      overdueLogged: { aeroponic: null, hydroponic: null },
-      acked: new Set(),
-      events: [],
-      seq: 1,
-      fromCv: false,
-    };
-  }
-  return g.__sustainSurv;
+/** Persisted as one Postgres row, so every serverless instance sees the same doors, rounds and events. */
+function fresh(): Store {
+  const now = Date.now();
+  return {
+    doorOpenSince: { aeroponic: null, hydroponic: null },
+    // Demo start: aeroponic checked recently, hydroponic overdue, so the alert path is visible.
+    lastRound: { aeroponic: now - 14 * 60000, hydroponic: now - 71 * 60000 },
+    lastPerson: { aeroponic: 0, hydroponic: 0 },
+    overdueLogged: { aeroponic: null, hydroponic: null },
+    acked: [],
+    events: [],
+    seq: 1,
+    fromCv: false,
+  };
 }
 
-export function ingest(e: { type: EventType; shed: Shed; camera?: string; detail?: string; confidence?: number }, viaCv: boolean) {
-  const st = store();
-  const ts = Date.now();
-  if (viaCv) st.fromCv = true;
-  if (e.type === "door_open" && st.doorOpenSince[e.shed] == null) st.doorOpenSince[e.shed] = ts;
-  if (e.type === "door_closed") st.doorOpenSince[e.shed] = null;
-  if (e.type === "round_completed") st.lastRound[e.shed] = ts;
-  if (e.type === "person_detected" || e.type === "round_completed") st.lastPerson[e.shed] = ts;
-  push(st, { ts, ...e });
+/** Locked load → fn → save-if-changed. */
+function run<R>(fn: (st: Store) => R): Promise<R> {
+  return withState<Store, R>("surveillance", (saved) => {
+    const st = saved ?? fresh();
+    const before = saved ? JSON.stringify(saved) : null;
+    const result = fn(st);
+    return { next: JSON.stringify(st) === before ? null : st, result };
+  });
+}
+
+export function ingest(e: { type: EventType; shed: Shed; camera?: string; detail?: string; confidence?: number }, viaCv: boolean): Promise<void> {
+  return run((st) => {
+    const ts = Date.now();
+    if (viaCv) st.fromCv = true;
+    if (e.type === "door_open" && st.doorOpenSince[e.shed] == null) st.doorOpenSince[e.shed] = ts;
+    if (e.type === "door_closed") st.doorOpenSince[e.shed] = null;
+    if (e.type === "round_completed") st.lastRound[e.shed] = ts;
+    if (e.type === "person_detected" || e.type === "round_completed") st.lastPerson[e.shed] = ts;
+    push(st, { ts, ...e });
+  });
 }
 
 function push(st: Store, e: Omit<SurvEvent, "id">) {
@@ -107,18 +115,22 @@ function push(st: Store, e: Omit<SurvEvent, "id">) {
   if (st.events.length > 100) st.events.pop();
 }
 
-export function ackSurv(id: string) {
-  const st = store();
-  if (!snapshot().alerts.some((a) => a.id === id)) return false;
-  st.acked.add(id);
-  return true;
+export function ackSurv(id: string): Promise<boolean> {
+  return run((st) => {
+    if (!build(st).alerts.some((a) => a.id === id)) return false;
+    if (!st.acked.includes(id)) st.acked.push(id);
+    if (st.acked.length > 200) st.acked.shift();
+    return true;
+  });
 }
 
-export function snapshot(): SurvSnapshot {
-  const st = store();
+export const snapshot = (): Promise<SurvSnapshot> => run(build);
+
+function build(st: Store): SurvSnapshot {
   const now = Date.now();
   const alerts: SurvAlert[] = [];
   const sheds = {} as SurvSnapshot["sheds"];
+  const acked = (id: string) => st.acked.includes(id);
 
   for (const shed of SHEDS) {
     const open = st.doorOpenSince[shed];
@@ -133,7 +145,7 @@ export function snapshot(): SurvSnapshot {
         alerts.push({
           id: `door:${shed}:${open}`, level: s >= DOOR_CRIT_S ? "crit" : "warn", shed, kind: "door_open", since: open,
           message: `${shed === "aeroponic" ? "Aeroponic" : "Hydroponic"} shed door has been left open for ${Math.floor(s / 60)} min ${s % 60}s`,
-          acknowledged: st.acked.has(`door:${shed}:${open}`),
+          acknowledged: acked(`door:${shed}:${open}`),
         });
       }
     }
@@ -143,7 +155,7 @@ export function snapshot(): SurvSnapshot {
       alerts.push({
         id, level: "crit", shed, kind: "round_overdue", since: nextDue ?? now,
         message: `${shed === "aeroponic" ? "Aeroponic" : "Hydroponic"} shed: no round check detected ${mins == null ? "yet" : `for ${mins} min`} (due every ${ROUND_INTERVAL_MIN} min)`,
-        acknowledged: st.acked.has(id),
+        acknowledged: acked(id),
       });
       if (st.overdueLogged[shed] !== (last ?? 0)) {
         st.overdueLogged[shed] = last ?? 0;

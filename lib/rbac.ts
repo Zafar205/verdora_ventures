@@ -9,6 +9,7 @@ const MATRIX: Record<Action, Record<Role, Grant>> = {
   editProfile: { admin: "yes", operator: "no", specialist: "yes", technician: "no", viewer: "no" },
   changeMode: { admin: "yes", operator: "no", specialist: "no", technician: "no", viewer: "no" },
   viewAudit: { admin: "yes", operator: "limited", specialist: "limited", technician: "limited", viewer: "no" },
+  manageUsers: { admin: "yes", operator: "no", specialist: "no", technician: "no", viewer: "no" },
 };
 
 // "Limited" = within an assigned scope. Specialists handle water delivery,
@@ -18,21 +19,15 @@ const SCOPE: Partial<Record<Role, ActuatorDef["group"][]>> = {
   technician: ["pumps", "climate"],
 };
 
-export const ROLES: { id: Role; label: string; user: string }[] = [
-  { id: "admin", label: "Manager / Admin", user: "m.hamza" },
-  { id: "operator", label: "Greenhouse operator", user: "m.ali" },
-  { id: "specialist", label: "Crop specialist", user: "verdora.crop" },
-  { id: "technician", label: "Maintenance technician", user: "verdora.maint" },
-  { id: "viewer", label: "Viewer", user: "guest" },
+export const ROLES: { id: Role; label: string }[] = [
+  { id: "admin", label: "Manager / Admin" },
+  { id: "operator", label: "Greenhouse operator" },
+  { id: "specialist", label: "Crop specialist" },
+  { id: "technician", label: "Maintenance technician" },
+  { id: "viewer", label: "Viewer" },
 ];
 
-export function parseRole(v: string | null): Role | null {
-  return ROLES.find((r) => r.id === v)?.id ?? null;
-}
-
-export function userFor(role: Role) {
-  return ROLES.find((r) => r.id === role)!.user;
-}
+export const roleLabel = (r: Role) => ROLES.find((x) => x.id === r)?.label ?? r;
 
 export function can(role: Role, action: Action, actuator?: ActuatorDef): boolean {
   const g = MATRIX[action][role];
@@ -52,7 +47,7 @@ export function permissionsFor(role: Role): Record<Action, boolean> {
 // The API above still enforces every action; this only decides what each role sees,
 // so nobody is shown tabs or controls they can't use.
 
-export type Page = "monitoring" | "surveillance";
+export type Page = "monitoring" | "surveillance" | "users";
 export type ActivityTab = "alerts" | "commands" | "audit" | "profiles";
 
 export interface Portal {
@@ -64,7 +59,7 @@ export interface Portal {
 }
 
 export const PORTAL: Record<Role, Portal> = {
-  admin: { name: "Manager console", pages: ["monitoring", "surveillance"], tabs: ["alerts", "commands", "audit", "profiles"], modeControl: true },
+  admin: { name: "Manager console", pages: ["monitoring", "surveillance", "users"], tabs: ["alerts", "commands", "audit", "profiles"], modeControl: true },
   operator: { name: "Operator portal", pages: ["monitoring", "surveillance"], tabs: ["alerts", "commands"], modeControl: false },
   specialist: { name: "Crop specialist portal", pages: ["monitoring"], tabs: ["alerts", "profiles"], modeControl: false },
   technician: { name: "Maintenance portal", pages: ["monitoring"], tabs: ["alerts", "commands"], modeControl: false },

@@ -89,14 +89,15 @@ export default function Dashboard() {
     async (path: string, body?: unknown) => {
       const res = await fetch(path, {
         method: body ? "POST" : "GET",
-        headers: { "x-role": role, ...(body ? { "content-type": "application/json" } : {}) },
+        headers: body ? { "content-type": "application/json" } : undefined,
         body: body ? JSON.stringify(body) : undefined,
         cache: "no-store",
       });
+      if (res.status === 401) window.location.href = "/login"; // session expired
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, data };
     },
-    [role],
+    [],
   );
 
   const refresh = useCallback(async () => {

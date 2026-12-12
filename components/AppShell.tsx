@@ -1,16 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Role } from "@/lib/model";
-import { PORTAL, ROLES } from "@/lib/rbac";
+import { PORTAL, roleLabel } from "@/lib/rbac";
 
-const RoleCtx = createContext<{ role: Role; setRole: (r: Role) => void }>({ role: "operator", setRole: () => {} });
+export interface ShellUser { name: string; email: string; role: Role }
+
+const RoleCtx = createContext<{ role: Role; user: ShellUser | null }>({ role: "viewer", user: null });
 export const useRole = () => useContext(RoleCtx);
 
 const NAV = [
   { href: "/", label: "Monitoring & control", page: "monitoring" },
   { href: "/surveillance", label: "Surveillance", page: "surveillance" },
+  { href: "/admin/users", label: "Users", page: "users" },
 ] as const;
 
 export function LeafMark({ className = "" }: { className?: string }) {
@@ -23,7 +26,7 @@ export function LeafMark({ className = "" }: { className?: string }) {
   );
 }
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const [light, setLight] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLight(document.documentElement.dataset.theme === "light"), 0); return () => clearTimeout(t); }, []);
   const toggle = () => {
@@ -44,8 +47,49 @@ function ThemeToggle() {
   );
 }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<Role>("operator");
+function UserMenu({ user }: { user: ShellUser }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/login";
+  }
+  const initials = user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu for ${user.name}`}
+        className="chip flex items-center gap-2 rounded-full py-1 pr-3 pl-1">
+        <span className="grid size-7 place-items-center rounded-full bg-accentsoft text-xs font-semibold text-accent">{initials}</span>
+        <span className="hidden text-sm font-medium sm:block">{user.name}</span>
+      </button>
+      {open && (
+        <div role="menu" className="glass absolute right-0 z-50 mt-2 w-64 rounded-2xl p-2 shadow-xl" style={{ background: "var(--panel-solid)" }}>
+          <div className="px-3 py-2">
+            <div className="truncate text-sm font-semibold">{user.name}</div>
+            <div className="truncate text-xs text-muted">{user.email}</div>
+            <div className="mt-1.5 inline-block rounded-full bg-accentsoft px-2 py-0.5 text-xs font-medium text-accent">{roleLabel(user.role)}</div>
+          </div>
+          <div className="my-1 border-t border-line" />
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2 text-sm hover:bg-accentsoft">Account &amp; password</Link>
+          <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-accentsoft">Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AppShell({ user, children }: { user: ShellUser | null; children: React.ReactNode }) {
+  const role: Role = user?.role ?? "viewer";
   const [alerts, setAlerts] = useState(0);
   const path = usePathname();
 
@@ -54,17 +98,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!showSurv) return;
     const load = () =>
-      fetch("/api/surveillance", { headers: { "x-role": role }, cache: "no-store" })
-        .then((r) => r.json())
-        .then((d) => setAlerts(d.alerts.filter((a: { acknowledged: boolean }) => !a.acknowledged).length))
+      fetch("/api/surveillance", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setAlerts(d.alerts.filter((a: { acknowledged: boolean }) => !a.acknowledged).length))
         .catch(() => {});
     const first = setTimeout(load, 0);
     const id = setInterval(load, 5000);
     return () => { clearTimeout(first); clearInterval(id); };
   }, [role, showSurv]);
 
+  if (!user) return <>{children}</>;
+
   return (
-    <RoleCtx.Provider value={{ role, setRole }}>
+    <RoleCtx.Provider value={{ role, user }}>
       <div className="sticky top-0 z-40 border-b border-line bg-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[1720px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
@@ -88,13 +134,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
-          <label className="flex items-center gap-2 text-sm text-muted">
-            Signed in as
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="chip field rounded-full px-3 py-1.5">
-              {ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-            </select>
-          </label>
           <ThemeToggle />
+          <UserMenu user={user} />
         </div>
       </div>
       {children}

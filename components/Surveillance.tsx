@@ -28,11 +28,12 @@ export default function Surveillance() {
   const call = useCallback(async (path: string, body?: unknown) => {
     const res = await fetch(path, {
       method: body ? "POST" : "GET",
-      headers: { "x-role": role, ...(body ? { "content-type": "application/json" } : {}) },
+      headers: body ? { "content-type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined, cache: "no-store",
     });
+    if (res.status === 401) window.location.href = "/login"; // session expired
     return { ok: res.ok, data: await res.json().catch(() => ({})) };
-  }, [role]);
+  }, []);
 
   const refresh = useCallback(async () => {
     try { const r = await call("/api/surveillance"); if (r.ok) { setSnap(r.data); setErr(false); } else setErr(true); }

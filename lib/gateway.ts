@@ -21,11 +21,13 @@ import {
   type Pos,
   type Profiles,
   type Reading,
+  type Actor,
   type Role,
   type Shed,
   type Snapshot,
 } from "./model";
-import { can, permissionsFor, userFor } from "./rbac";
+import { withState } from "./db";
+import { can, permissionsFor } from "./rbac";
 import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
 import { PROFILE_NAME } from "./ml/features";
 import fs from "node:fs";
@@ -48,7 +50,6 @@ interface Store {
   audit: AuditEntry[];
   profiles: Profiles;
   seq: number;
-  msgs: number[]; // timestamps of recent messages
   /** Crop sections per shed; the ML layer and the alert limits follow them. */
   sections: Record<Shed, SectionCfg[]>;
   /** What the actuators add on top of the recorded feed (fan cools, chiller cools the water, LED adds light). */
@@ -56,7 +57,26 @@ interface Store {
   offsetLog: Record<Shed, Map<number, Record<string, number>>>;
 }
 
-const g = globalThis as unknown as { __sustainAgro?: Store };
+/**
+ * What is persisted (Postgres row "gateway"). Readings, history and the ML offset log are derived data: they are
+ * rebuilt on every request, so a request on any serverless instance sees the same control state.
+ */
+interface Saved {
+  t: number; boot: number; savedAt: number;
+  mode: OperatingMode;
+  actuators: ActuatorState[];
+  commands: CommandRecord[];
+  alerts: AlertItem[];
+  audit: AuditEntry[];
+  profiles: Profiles;
+  seq: number;
+  sections: Record<Shed, SectionCfg[]>;
+  offsets: Record<Shed, Record<string, number>>;
+}
+
+/** Longest gap we replay after idle time (83 min); older history is simply skipped. */
+const MAX_CATCHUP = 1000;
+const RESAVE_MS = 30_000; // refresh the saved clock at least this often so replays stay short
 
 const rnd = (a = 1) => (Math.random() - 0.5) * 2 * a;
 
@@ -113,41 +133,64 @@ function recorded(sections: SectionCfg[], m: MetricId, t: number) {
   return a + (b - a) * frac;
 }
 
-function init(): Store {
-  const now = Date.now();
-  const sections = { aeroponic: DEFAULT_SECTIONS.aeroponic.map((x) => ({ ...x })), hydroponic: DEFAULT_SECTIONS.hydroponic.map((x) => ({ ...x })) };
+function hydrate(saved: Saved | null, now: number): Store {
+  const sections = saved?.sections ?? { aeroponic: DEFAULT_SECTIONS.aeroponic.map((x) => ({ ...x })), hydroponic: DEFAULT_SECTIONS.hydroponic.map((x) => ({ ...x })) };
   const zero = () => ({ temp: 0, humidity: 0, ppfd: 0, co2: 0, ph: 0, ec: 0, wtemp: 0 });
   const st: Store = {
-    t: now - HISTORY_LEN * STEP_MS,
-    boot: now,
-    mode: "manual",
+    t: 0,
+    boot: saved?.boot ?? now,
+    mode: saved?.mode ?? "manual",
     shed: { aeroponic: zero(), hydroponic: zero() },
     readings: {},
     history: Object.fromEntries(SENSORS.map((x) => [x.key, []])),
-    actuators: ACTUATORS.map((a) => ({ id: a.id, on: false, override: false, lastChange: now - (HISTORY_LEN + 10) * STEP_MS, source: "boot" })),
-    commands: [],
-    alerts: new Map(),
-    audit: [],
-    profiles: defaultProfiles(sections),
-    seq: 1,
-    msgs: [],
+    actuators: saved?.actuators ?? ACTUATORS.map((a) => ({ id: a.id, on: false, override: false, lastChange: now - (HISTORY_LEN + 10) * STEP_MS, source: "boot" })),
+    commands: saved?.commands ?? [],
+    alerts: new Map((saved?.alerts ?? []).map((a) => [a.id, a])),
+    audit: saved?.audit ?? [],
+    profiles: saved?.profiles ?? defaultProfiles(sections),
+    seq: saved?.seq ?? 1,
     sections,
     offsets: { aeroponic: {}, hydroponic: {} },
     offsetLog: { aeroponic: new Map(), hydroponic: new Map() },
   };
-  g.__sustainAgro = st;
-  advance(st, now); // backfill history
-  st.audit = []; // drop backfill noise
-  st.commands = [];
+  // Rebuild the last 30 minutes quietly (no rules, no alerts, no audit) with the saved actuator states, so charts
+  // and the ML window are populated; then continue for real from where the saved state left off.
+  const startT = saved ? Math.max(saved.t, now - MAX_CATCHUP * STEP_MS) : now;
+  let bt = startT - HISTORY_LEN * STEP_MS;
+  for (let i = 0; i < HISTORY_LEN; i++) { bt += STEP_MS; step(st, bt, true); }
+  st.t = startT;
+  if (saved) st.offsets = saved.offsets;
   return st;
 }
 
-const store = () => g.__sustainAgro ?? init();
+const toSaved = (st: Store): Saved => ({
+  t: st.t, boot: st.boot, savedAt: Date.now(), mode: st.mode, actuators: st.actuators, commands: st.commands,
+  alerts: [...st.alerts.values()], audit: st.audit, profiles: st.profiles, seq: st.seq, sections: st.sections, offsets: st.offsets,
+});
+/** Everything except the fast-moving clock and decaying offsets: a change here must be written back. */
+const signature = (s: Saved) => JSON.stringify({ ...s, t: 0, savedAt: 0, offsets: 0 });
+
+/**
+ * Loads the saved control state under a lock, catches the simulation up to now, runs `fn`, and saves the result when
+ * something changed (or the saved clock got old). Every public function below goes through this.
+ */
+function run<R>(fn: (st: Store, now: number) => R): Promise<R> {
+  return withState<Saved, R>("gateway", (saved) => {
+    const now = Date.now();
+    const st = hydrate(saved, now);
+    advance(st, now);
+    const result = fn(st, now);
+    const next = toSaved(st);
+    const dirty = !saved || signature(next) !== signature(saved) || now - saved.savedAt > RESAVE_MS;
+    return { next: dirty ? next : null, result };
+  });
+}
+
 const isOn = (st: Store, id: string) => st.actuators.find((a) => a.id === id)!.on;
 
 // ---- physics + local rules -------------------------------------------------
 
-function step(st: Store, t: number) {
+function step(st: Store, t: number, quiet = false) {
   for (const node of NODES) {
     const v = st.shed[node.shed];
     const tag = node.shed === "aeroponic" ? "AER" : "HYD";
@@ -179,11 +222,11 @@ function step(st: Store, t: number) {
         const h = st.history[key];
         h.push([t, ok ? +raw.toFixed(mt.decimals + 1) : NaN]);
         if (h.length > HISTORY_LEN) h.shift();
-        st.msgs.push(t);
       }
     }
   }
 
+  if (quiet) return;
   runRules(st, t);
   updateAlerts(st, t);
 }
@@ -261,11 +304,8 @@ function updateAlerts(st: Store, t: number) {
 }
 
 function advance(st: Store, now: number) {
-  const n = Math.min(Math.floor((now - st.t) / STEP_MS), 1000);
-  if (n <= 0) return;
-  if (n === 1000) st.t = now - 1000 * STEP_MS;
+  const n = Math.min(Math.floor((now - st.t) / STEP_MS), MAX_CATCHUP);
   for (let i = 0; i < n; i++) { st.t += STEP_MS; step(st, st.t); }
-  st.msgs = st.msgs.filter((x) => x > now - 60000);
 }
 
 function pushAudit(st: Store, e: Omit<AuditEntry, "id">) {
@@ -275,160 +315,166 @@ function pushAudit(st: Store, e: Omit<AuditEntry, "id">) {
 
 // ---- public API (what route handlers call) --------------------------------
 
-export function snapshot(role: Role): Snapshot {
-  const st = store();
-  const now = Date.now();
-  advance(st, now);
-  for (const c of st.commands) {
-    if (c.status === "sent" && now - c.ts >= ACK_DELAY_MS) { c.status = "acked"; c.ackedAt = c.ts + ACK_DELAY_MS; }
-  }
-  const nodes = Object.fromEntries(
-    NODES.map((n, i) => [n.id, { online: true, lastSeen: st.t, rssi: -50 - i * 6 + Math.round(rnd(2)), battery: null }]),
-  ) as Snapshot["nodes"];
+export function snapshot(role: Role): Promise<Snapshot> {
+  return run((st, now) => {
+    for (const c of st.commands) {
+      if (c.status === "sent" && now - c.ts >= ACK_DELAY_MS) { c.status = "acked"; c.ackedAt = c.ts + ACK_DELAY_MS; }
+    }
+    const nodes = Object.fromEntries(
+      NODES.map((n, i) => [n.id, { online: true, lastSeen: st.t, rssi: -50 - i * 6 + Math.round(rnd(2)), battery: null }]),
+    ) as Snapshot["nodes"];
 
-  // Limited roles see control entries only.
-  const audit = !can(role, "viewAudit")
-    ? []
-    : role === "admin" ? st.audit : st.audit.filter((a) => a.category === "control");
+    // Limited roles see control entries only.
+    const audit = !can(role, "viewAudit")
+      ? []
+      : role === "admin" ? st.audit : st.audit.filter((a) => a.category === "control");
 
-  return {
-    now,
-    mode: st.mode,
-    gateway: {
-      id: "GW-01", online: true, awsLink: true,
-      uptimeS: Math.floor((now - st.boot) / 1000), buffered: 0,
-      msgRate: st.msgs.length,
-    },
-    readings: { ...st.readings },
-    nodes,
-    actuators: st.actuators.map((a) => ({ ...a })),
-    commands: st.commands.slice(0, 15),
-    alerts: [...st.alerts.values()].sort((a, b) => Number(a.acknowledged) - Number(b.acknowledged) || b.since - a.since),
-    audit: audit.slice(0, 40),
-    profiles: st.profiles,
-    permissions: permissionsFor(role),
-    source: "simulator",
-  };
+    return {
+      now,
+      mode: st.mode,
+      gateway: {
+        id: "GW-01", online: true, awsLink: true,
+        uptimeS: Math.floor((now - st.boot) / 1000), buffered: 0,
+        msgRate: SENSORS.length * (60000 / STEP_MS), // every sensor reports once per step
+      },
+      readings: { ...st.readings },
+      nodes,
+      actuators: st.actuators.map((a) => ({ ...a })),
+      commands: st.commands.slice(0, 15),
+      alerts: [...st.alerts.values()].sort((a, b) => Number(a.acknowledged) - Number(b.acknowledged) || b.since - a.since),
+      audit: audit.slice(0, 40),
+      profiles: st.profiles,
+      permissions: permissionsFor(role),
+      source: "simulator",
+    };
+  });
 }
 
-export function history(node: string, metric: string) {
-  const st = store();
-  advance(st, Date.now());
-  const out: Record<string, [number, number][]> = {};
-  for (const p of POSITIONS) {
-    const h = st.history[`${node}.${p.id}.${metric}`];
-    if (!h) return null;
-    out[p.id] = h;
-  }
-  return out;
+export function history(node: string, metric: string): Promise<Record<string, [number, number][]> | null> {
+  return run((st) => {
+    const out: Record<string, [number, number][]> = {};
+    for (const p of POSITIONS) {
+      const h = st.history[`${node}.${p.id}.${metric}`];
+      if (!h) return null;
+      out[p.id] = h;
+    }
+    return out;
+  });
 }
 
 type Result = { ok: true } | { ok: false; status: number; error: string };
 
-export function sendCommand(role: Role, actuatorId: string, action: "on" | "off" | "auto"): Result {
-  const st = store();
-  const now = Date.now();
-  advance(st, now);
-  const user = userFor(role);
-  const def = ACTUATORS.find((a) => a.id === actuatorId);
-  if (!def) return { ok: false, status: 404, error: "Unknown actuator" };
-  const a = st.actuators.find((x) => x.id === actuatorId)!;
+export function sendCommand(actor: Actor, actuatorId: string, action: "on" | "off" | "auto"): Promise<Result> {
+  return run((st, now) => {
+    const { role, name: user } = actor;
+    const def = ACTUATORS.find((a) => a.id === actuatorId);
+    if (!def) return { ok: false, status: 404, error: "Unknown actuator" };
+    const a = st.actuators.find((x) => x.id === actuatorId)!;
 
-  const reject = (status: number, error: string, outcome: AuditEntry["outcome"]): Result => {
-    st.commands.unshift({ id: `c${st.seq++}`, ts: now, actuator: actuatorId, action, user, role, status: "rejected", reason: error });
-    pushAudit(st, { ts: now, user, role, category: "control", target: actuatorId, action, outcome, detail: error });
-    return { ok: false, status, error };
-  };
+    const reject = (status: number, error: string, outcome: AuditEntry["outcome"]): Result => {
+      st.commands.unshift({ id: `c${st.seq++}`, ts: now, actuator: actuatorId, action, user, role, status: "rejected", reason: error });
+      pushAudit(st, { ts: now, user, role, category: "control", target: actuatorId, action, outcome, detail: error });
+      return { ok: false, status, error };
+    };
 
-  if (!can(role, "switch", def)) return reject(403, `Role "${role}" may not switch ${def.label}`, "denied");
-  if (action !== "auto" && (now - a.lastChange) / 1000 < MIN_SWITCH_INTERVAL_S && a.on !== (action === "on")) {
-    const wait = Math.ceil(MIN_SWITCH_INTERVAL_S - (now - a.lastChange) / 1000);
-    return reject(429, `Switching protection: wait ${wait}s before changing ${def.label}`, "rejected");
-  }
+    if (!can(role, "switch", def)) return reject(403, `Role "${role}" may not switch ${def.label}`, "denied");
+    if (action !== "auto" && (now - a.lastChange) / 1000 < MIN_SWITCH_INTERVAL_S && a.on !== (action === "on")) {
+      const wait = Math.ceil(MIN_SWITCH_INTERVAL_S - (now - a.lastChange) / 1000);
+      return reject(429, `Switching protection: wait ${wait}s before changing ${def.label}`, "rejected");
+    }
 
-  if (action === "auto") { a.override = false; }
-  else {
-    a.override = true; // manual override takes priority over local rules
-    if (a.on !== (action === "on")) { a.on = action === "on"; a.lastChange = now; }
-    a.source = "manual";
-  }
-  st.commands.unshift({ id: `c${st.seq++}`, ts: now, actuator: actuatorId, action, user, role, status: "sent" });
-  if (st.commands.length > 50) st.commands.pop();
-  pushAudit(st, { ts: now, user, role, category: "control", target: actuatorId, action: action === "auto" ? "release override" : `manual ${action}`, outcome: "ok" });
-  return { ok: true };
+    if (action === "auto") { a.override = false; }
+    else {
+      a.override = true; // manual override takes priority over local rules
+      if (a.on !== (action === "on")) { a.on = action === "on"; a.lastChange = now; }
+      a.source = "manual";
+    }
+    st.commands.unshift({ id: `c${st.seq++}`, ts: now, actuator: actuatorId, action, user, role, status: "sent" });
+    if (st.commands.length > 50) st.commands.pop();
+    pushAudit(st, { ts: now, user, role, category: "control", target: actuatorId, action: action === "auto" ? "release override" : `manual ${action}`, outcome: "ok" });
+    return { ok: true };
+  });
 }
 
-export function setMode(role: Role, mode: OperatingMode): Result {
-  const st = store();
-  const user = userFor(role);
-  if (!can(role, "changeMode")) {
-    pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "denied" });
-    return { ok: false, status: 403, error: "Only an admin can change the operating mode" };
-  }
-  st.mode = mode;
-  pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "ok" });
-  return { ok: true };
+export function setMode(actor: Actor, mode: OperatingMode): Promise<Result> {
+  return run((st) => {
+    const { role, name: user } = actor;
+    if (!can(role, "changeMode")) {
+      pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "denied" });
+      return { ok: false, status: 403, error: "Only an admin can change the operating mode" };
+    }
+    st.mode = mode;
+    pushAudit(st, { ts: Date.now(), user, role, category: "config", target: "mode", action: `set ${mode}`, outcome: "ok" });
+    return { ok: true };
+  });
 }
 
-export function setLimits(role: Role, shed: Shed, metric: MetricId, min: number, max: number): Result {
-  const st = store();
-  const user = userFor(role);
-  const p = st.profiles[shed];
-  if (!can(role, "editProfile")) {
-    pushAudit(st, { ts: Date.now(), user, role, category: "config", target: `${shed}.${metric}`, action: "edit limits", outcome: "denied" });
-    return { ok: false, status: 403, error: "Not allowed to edit crop profiles" };
-  }
-  if (!p || !metricOf(metric)) return { ok: false, status: 404, error: "Unknown shed or metric" };
-  if (!Number.isFinite(min) || !Number.isFinite(max) || min >= max) return { ok: false, status: 422, error: "min must be below max" };
-  p.limits[metric] = { min, max };
-  pushAudit(st, { ts: Date.now(), user, role, category: "config", target: `${shed}.${metric}`, action: "edit limits", outcome: "ok", detail: `${min} – ${max}` });
-  return { ok: true };
+export function setLimits(actor: Actor, shed: Shed, metric: MetricId, min: number, max: number): Promise<Result> {
+  return run((st) => {
+    const { role, name: user } = actor;
+    const p = st.profiles[shed];
+    if (!can(role, "editProfile")) {
+      pushAudit(st, { ts: Date.now(), user, role, category: "config", target: `${shed}.${metric}`, action: "edit limits", outcome: "denied" });
+      return { ok: false, status: 403, error: "Not allowed to edit crop profiles" };
+    }
+    if (!p || !metricOf(metric)) return { ok: false, status: 404, error: "Unknown shed or metric" };
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min >= max) return { ok: false, status: 422, error: "min must be below max" };
+    p.limits[metric] = { min, max };
+    pushAudit(st, { ts: Date.now(), user, role, category: "config", target: `${shed}.${metric}`, action: "edit limits", outcome: "ok", detail: `${min} – ${max}` });
+    return { ok: true };
+  });
 }
 
-export function ackAlert(role: Role, id: string): Result {
-  const st = store();
-  const user = userFor(role);
-  if (!can(role, "ack")) return { ok: false, status: 403, error: "Not allowed to acknowledge alerts" };
-  const al = st.alerts.get(id);
-  if (!al) return { ok: false, status: 404, error: "Alert no longer active" };
-  al.acknowledged = true;
-  al.by = user;
-  pushAudit(st, { ts: Date.now(), user, role, category: "alert", target: al.sensor, action: "acknowledge", outcome: "ok" });
-  return { ok: true };
+export function ackAlert(actor: Actor, id: string): Promise<Result> {
+  return run((st) => {
+    const { role, name: user } = actor;
+    if (!can(role, "ack")) return { ok: false, status: 403, error: "Not allowed to acknowledge alerts" };
+    const al = st.alerts.get(id);
+    if (!al) return { ok: false, status: 404, error: "Alert no longer active" };
+    al.acknowledged = true;
+    al.by = user;
+    pushAudit(st, { ts: Date.now(), user, role, category: "alert", target: al.sensor, action: "acknowledge", outcome: "ok" });
+    return { ok: true };
+  });
 }
 
 // ---- ML advisory layer ------------------------------------------------------
 
-export function mlAdvice(shed: string, hours?: number): MlAdvice | null {
-  const st = store();
-  if (shed !== "hydroponic" && shed !== "aeroponic") return null;
-  const now = Date.now();
-  advance(st, now);
-  const offsets = (s: ShedId, step: number) => {
-    const o = st.offsetLog[s].get(step);
-    if (!o) return {};
-    const out: Record<string, number> = {};
-    for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
-    return out;
-  };
-  return advise(shed, st.sections[shed], now, { hours, offsets });
+export function mlAdvice(shed: string, hours?: number): Promise<MlAdvice | null> {
+  return run((st, now) => {
+    if (shed !== "hydroponic" && shed !== "aeroponic") return null;
+    const offsets = (s: ShedId, step: number) => {
+      const o = st.offsetLog[s].get(step);
+      if (!o) return {};
+      const out: Record<string, number> = {};
+      for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
+      return out;
+    };
+    return advise(shed, st.sections[shed], now, { hours, offsets });
+  });
 }
 
 /** Change the crop or stage of one section (crop specialist or admin). Alert limits follow. */
-export function setCrop(role: Role, shed: string, section: string, crop: string, stage: string): Result {
-  const st = store();
-  const user = userFor(role);
-  const target = `${shed}.${section}`;
-  if (!can(role, "editProfile")) {
-    pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "denied" });
-    return { ok: false, status: 403, error: "Only an admin or crop specialist can change crops" };
-  }
-  const secs = st.sections[shed as Shed];
-  const sec = secs?.find((x) => x.id === section);
-  if (!sec) return { ok: false, status: 404, error: "Unknown shed or section" };
-  if (!CROPS[crop]?.stages.includes(stage)) return { ok: false, status: 422, error: "Unknown crop or stage" };
-  sec.crop = crop; sec.stage = stage;
-  st.profiles[shed as Shed] = profileFor(secs);
-  pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "ok", detail: `${CROPS[crop].label}, ${stage}` });
-  return { ok: true };
+export function setCrop(actor: Actor, shed: string, section: string, crop: string, stage: string): Promise<Result> {
+  return run((st) => {
+    const { role, name: user } = actor;
+    const target = `${shed}.${section}`;
+    if (!can(role, "editProfile")) {
+      pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "denied" });
+      return { ok: false, status: 403, error: "Only an admin or crop specialist can change crops" };
+    }
+    const secs = st.sections[shed as Shed];
+    const sec = secs?.find((x) => x.id === section);
+    if (!sec) return { ok: false, status: 404, error: "Unknown shed or section" };
+    if (!CROPS[crop]?.stages.includes(stage)) return { ok: false, status: 422, error: "Unknown crop or stage" };
+    sec.crop = crop; sec.stage = stage;
+    st.profiles[shed as Shed] = profileFor(secs);
+    pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "ok", detail: `${CROPS[crop].label}, ${stage}` });
+    return { ok: true };
+  });
+}
+
+/** Lets other modules (e.g. user management) write to the shared audit log. */
+export function auditConfig(actor: Actor, target: string, action: string, outcome: AuditEntry["outcome"], detail?: string): Promise<void> {
+  return run((st) => { pushAudit(st, { ts: Date.now(), user: actor.name, role: actor.role, category: "config", target, action, outcome, detail }); });
 }
