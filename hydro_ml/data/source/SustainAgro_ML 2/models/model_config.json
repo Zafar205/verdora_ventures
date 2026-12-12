@@ -1,0 +1,146 @@
+{
+    "feature_columns": [
+        "air_temperature_c",
+        "relative_humidity_pct",
+        "ph",
+        "ec_ms_cm",
+        "water_temperature_c",
+        "ppfd",
+        "co2_ppm",
+        "growth_day",
+        "hour_sin",
+        "hour_cos",
+        "crop_encoded",
+        "stage_encoded",
+        "air_temperature_c_lag_1",
+        "air_temperature_c_lag_6",
+        "air_temperature_c_lag_12",
+        "air_temperature_c_lag_24",
+        "air_temperature_c_lag_48",
+        "relative_humidity_pct_lag_1",
+        "relative_humidity_pct_lag_6",
+        "relative_humidity_pct_lag_12",
+        "relative_humidity_pct_lag_24",
+        "relative_humidity_pct_lag_48",
+        "ph_lag_1",
+        "ph_lag_6",
+        "ph_lag_12",
+        "ph_lag_24",
+        "ph_lag_48",
+        "ec_ms_cm_lag_1",
+        "ec_ms_cm_lag_6",
+        "ec_ms_cm_lag_12",
+        "ec_ms_cm_lag_24",
+        "ec_ms_cm_lag_48",
+        "water_temperature_c_lag_1",
+        "water_temperature_c_lag_6",
+        "water_temperature_c_lag_12",
+        "water_temperature_c_lag_24",
+        "water_temperature_c_lag_48",
+        "ppfd_lag_1",
+        "ppfd_lag_6",
+        "ppfd_lag_12",
+        "ppfd_lag_24",
+        "ppfd_lag_48",
+        "co2_ppm_lag_1",
+        "co2_ppm_lag_6",
+        "co2_ppm_lag_12",
+        "co2_ppm_lag_24",
+        "co2_ppm_lag_48",
+        "air_temperature_c_rolling_6",
+        "air_temperature_c_rolling_12",
+        "air_temperature_c_rolling_24",
+        "relative_humidity_pct_rolling_6",
+        "relative_humidity_pct_rolling_12",
+        "relative_humidity_pct_rolling_24",
+        "ph_rolling_6",
+        "ph_rolling_12",
+        "ph_rolling_24",
+        "ec_ms_cm_rolling_6",
+        "ec_ms_cm_rolling_12",
+        "ec_ms_cm_rolling_24",
+        "water_temperature_c_rolling_6",
+        "water_temperature_c_rolling_12",
+        "water_temperature_c_rolling_24",
+        "ppfd_rolling_6",
+        "ppfd_rolling_12",
+        "ppfd_rolling_24",
+        "co2_ppm_rolling_6",
+        "co2_ppm_rolling_12",
+        "co2_ppm_rolling_24"
+    ],
+    "forecast_parameters": [
+        "air_temperature_c",
+        "relative_humidity_pct",
+        "ph",
+        "ec_ms_cm",
+        "water_temperature_c",
+        "ppfd",
+        "co2_ppm"
+    ],
+    "horizons": [
+        6,
+        12,
+        24,
+        48
+    ],
+    "lags": [
+        1,
+        6,
+        12,
+        24,
+        48
+    ],
+    "rolling_windows": [
+        6,
+        12,
+        24
+    ],
+    "validity_limits": {
+        "air_temperature_c": [
+            0,
+            60
+        ],
+        "relative_humidity_pct": [
+            0,
+            100
+        ],
+        "ph": [
+            0,
+            14
+        ],
+        "ec_ms_cm": [
+            0,
+            10
+        ],
+        "water_temperature_c": [
+            0,
+            50
+        ],
+        "ppfd": [
+            0,
+            3000
+        ],
+        "co2_ppm": [
+            0,
+            5000
+        ],
+        "irrigation_frequency": [
+            0,
+            24
+        ]
+    },
+    "sampling_interval_hours": 1,
+    "minimum_history_readings": 49,
+    "crop_encoding": {
+        "Tomato": 0,
+        "Capsicum": 1
+    },
+    "stage_encoding": {
+        "Seedling": 0,
+        "Vegetative": 1,
+        "Flowering": 2,
+        "Fruiting": 3
+    },
+    "xgboost_version": "3.4.1"
+}

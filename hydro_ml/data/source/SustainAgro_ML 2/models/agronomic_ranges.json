@@ -1,0 +1,246 @@
+{
+    "Tomato": {
+        "Seedling": {
+            "air_temperature_c": [
+                22.0,
+                25.0
+            ],
+            "relative_humidity_pct": [
+                65.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.0
+            ],
+            "ec_ms_cm": [
+                0.8,
+                1.5
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                100.0,
+                250.0
+            ],
+            "co2_ppm": [
+                400.0,
+                600.0
+            ]
+        },
+        "Vegetative": {
+            "air_temperature_c": [
+                22.0,
+                26.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                1.5,
+                2.5
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                250.0,
+                400.0
+            ],
+            "co2_ppm": [
+                400.0,
+                800.0
+            ]
+        },
+        "Flowering": {
+            "air_temperature_c": [
+                22.0,
+                29.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                2.0,
+                3.0
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                400.0,
+                600.0
+            ],
+            "co2_ppm": [
+                600.0,
+                1000.0
+            ]
+        },
+        "Fruiting": {
+            "air_temperature_c": [
+                22.0,
+                29.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                2.5,
+                3.5
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                400.0,
+                650.0
+            ],
+            "co2_ppm": [
+                600.0,
+                1000.0
+            ]
+        }
+    },
+    "Capsicum": {
+        "Seedling": {
+            "air_temperature_c": [
+                22.0,
+                25.0
+            ],
+            "relative_humidity_pct": [
+                65.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.0
+            ],
+            "ec_ms_cm": [
+                0.8,
+                1.2
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                100.0,
+                200.0
+            ],
+            "co2_ppm": [
+                400.0,
+                600.0
+            ]
+        },
+        "Vegetative": {
+            "air_temperature_c": [
+                22.0,
+                26.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                75.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                1.5,
+                2.0
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                200.0,
+                400.0
+            ],
+            "co2_ppm": [
+                400.0,
+                800.0
+            ]
+        },
+        "Flowering": {
+            "air_temperature_c": [
+                22.0,
+                26.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                70.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                1.8,
+                2.5
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                400.0,
+                600.0
+            ],
+            "co2_ppm": [
+                600.0,
+                100.0
+            ]
+        },
+        "Fruiting": {
+            "air_temperature_c": [
+                22.0,
+                26.0
+            ],
+            "relative_humidity_pct": [
+                60.0,
+                70.0
+            ],
+            "ph": [
+                5.5,
+                6.5
+            ],
+            "ec_ms_cm": [
+                2.0,
+                3.0
+            ],
+            "water_temperature_c": [
+                18.0,
+                22.0
+            ],
+            "ppfd": [
+                400.0,
+                600.0
+            ],
+            "co2_ppm": [
+                600.0,
+                1000.0
+            ]
+        }
+    }
+}
