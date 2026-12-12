@@ -7,9 +7,13 @@ Two views of the same models:
      Uses the settings from view 1. Nothing is tuned on it.
 
 Run from hydro_ml/:  .venv/bin/python src/train_forecasters.py
+                     .venv/bin/python src/train_forecasters.py --serve xgboost
+With --serve xgboost every candidate is still trained and scored, but XGBoost is served for every target and
+source, so one model family is used throughout (it uses its own checkpoint folder).
 All models predict the change from the current value, because later test data can be outside the
 range seen in training (a hotter month, for example) and trees cannot extrapolate.
 """
+import argparse
 import json
 import warnings
 from datetime import datetime, timezone
@@ -41,6 +45,7 @@ VERSION = "v2"
 SEED = 42
 MODELS, OUTPUTS = ROOT / "models", ROOT / "outputs"
 CHECKPOINTS = OUTPUTS / "checkpoints"                 # one file per finished target, so a stopped run can resume
+SERVE = "best"                                        # "best" = best on validation; "xgboost" = always XGBoost
 
 
 def candidates():
@@ -129,9 +134,12 @@ def choose_settings(X, y, rows, source):
 
 
 def choose_served(chosen):
-    """Per source the best model on validation, or persistence if none beats it."""
+    """Per source the best model on validation, or persistence if none beats it (or XGBoost if forced)."""
     served = {}
     for s in next(iter(chosen.values()))[2]:
+        if SERVE == "xgboost":
+            served[s] = "xgboost"
+            continue
         best = max(chosen, key=lambda name: chosen[name][2][s])
         served[s] = best if chosen[best][2][s] > 0 else "persistence"
     return served
@@ -179,10 +187,15 @@ def goal(value):
 
 def write_markdown(time_split, compartments):
     models = list(dict.fromkeys(time_split["model"]))
-    lines = ["# Forecast results", "",
-             "MAE, with the improvement over persistence (no change) in brackets. **Bold** is the served model: the best one on",
-             f"validation data for that source, or persistence if none beat it. MISS = served model less than {REQUIRED_GAIN}% better than",
-             "persistence. `hist_gb` is scikit-learn gradient boosting trained on absolute error.", ""]
+    if SERVE == "xgboost":
+        served_text = ["MAE, with the improvement over persistence (no change) in brackets. **Bold** is the served model: XGBoost for",
+                       "every target and source (run with --serve xgboost), whatever scored best. MISS = served model less than",
+                       f"{REQUIRED_GAIN}% better than persistence. `hist_gb` is scikit-learn gradient boosting trained on absolute error.", ""]
+    else:
+        served_text = ["MAE, with the improvement over persistence (no change) in brackets. **Bold** is the served model: the best one on",
+                       f"validation data for that source, or persistence if none beat it. MISS = served model less than {REQUIRED_GAIN}% better than",
+                       "persistence. `hist_gb` is scikit-learn gradient boosting trained on absolute error.", ""]
+    lines = ["# Forecast results", ""] + served_text
     if XGB_PROBLEM:
         lines += [f"XGBoost was skipped because it could not be loaded: {XGB_PROBLEM}", ""]
     lines += ["## View 1: time split (test = last 15% of each unit)", "",
@@ -218,6 +231,16 @@ def write_markdown(time_split, compartments):
 
 
 def main():
+    global SERVE, CHECKPOINTS
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--serve", choices=["best", "xgboost"], default="best",
+                        help="best = best model on validation per source; xgboost = serve XGBoost everywhere")
+    SERVE = parser.parse_args().serve
+    if SERVE == "xgboost":
+        if XGB_PROBLEM:
+            raise SystemExit("--serve xgboost needs XGBoost, which could not be loaded: " + XGB_PROBLEM)
+        CHECKPOINTS = OUTPUTS / "checkpoints_serve_xgboost"
+    print("Served model: " + SERVE)
     print("XGBoost skipped, it could not be loaded: " + XGB_PROBLEM if XGB_PROBLEM else "XGBoost available")
     df = load_data()
     all_features = build_features(df)
