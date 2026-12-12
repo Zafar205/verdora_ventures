@@ -47,7 +47,7 @@ export function permissionsFor(role: Role): Record<Action, boolean> {
 // The API above still enforces every action; this only decides what each role sees,
 // so nobody is shown tabs or controls they can't use.
 
-export type Page = "monitoring" | "surveillance" | "users";
+export type Page = "monitoring" | "surveillance" | "users" | "crops";
 export type ActivityTab = "alerts" | "commands" | "audit" | "profiles";
 
 export interface Portal {
@@ -59,9 +59,9 @@ export interface Portal {
 }
 
 export const PORTAL: Record<Role, Portal> = {
-  admin: { name: "Manager console", pages: ["monitoring", "surveillance", "users"], tabs: ["alerts", "commands", "audit", "profiles"], modeControl: true },
+  admin: { name: "Manager console", pages: ["monitoring", "crops", "surveillance", "users"], tabs: ["alerts", "commands", "audit", "profiles"], modeControl: true },
   operator: { name: "Operator portal", pages: ["monitoring", "surveillance"], tabs: ["alerts", "commands"], modeControl: false },
-  specialist: { name: "Crop specialist portal", pages: ["monitoring"], tabs: ["alerts", "profiles"], modeControl: false },
+  specialist: { name: "Crop specialist portal", pages: ["monitoring", "crops"], tabs: ["alerts", "profiles"], modeControl: false },
   technician: { name: "Maintenance portal", pages: ["monitoring"], tabs: ["alerts", "commands"], modeControl: false },
   viewer: { name: "Viewer", pages: ["monitoring"], tabs: ["alerts"], modeControl: false },
 };

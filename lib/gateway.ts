@@ -27,6 +27,7 @@ import {
   type Snapshot,
 } from "./model";
 import { withState } from "./db";
+import { rangeOverrides } from "./crops";
 import { can, permissionsFor } from "./rbac";
 import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
 import { PROFILE_NAME } from "./ml/features";
@@ -104,10 +105,13 @@ let cropProfiles: CropProfiles | null = null;
 const loadCropProfiles = () =>
   (cropProfiles ??= JSON.parse(fs.readFileSync(path.join(process.cwd(), "ml-data", "profiles.json"), "utf8")) as CropProfiles);
 
+/** Edits made on the Crop profiles page (`crop|stage|column` → range); set for the duration of each request. */
+let overrides: Record<string, { min: number; max: number }> = {};
+const rangeOf = (crop: string, stage: string, col: string) => overrides[`${crop}|${stage}|${col}`] ?? loadCropProfiles()[crop]?.[stage]?.[col];
+
 /** Alert limits for a shed from Verdora's crop sheet: climate where every section's range overlaps, root zone of the first section. */
 function profileFor(sections: SectionCfg[]): Profiles[Shed] {
-  const prof = loadCropProfiles();
-  const ranges = (sec: SectionCfg, m: MetricId) => prof[PROFILE_NAME[sec.crop] ?? sec.crop]?.[sec.stage]?.[COL[m]];
+  const ranges = (sec: SectionCfg, m: MetricId) => rangeOf(PROFILE_NAME[sec.crop] ?? sec.crop, sec.stage, COL[m]);
   const limits = {} as Profiles[Shed]["limits"];
   for (const mt of METRICS) {
     const rs = (ROOT_METRICS.includes(mt.id) ? [sections[0]] : sections).map((x) => ranges(x, mt.id)).filter(Boolean) as { min: number; max: number }[];
@@ -174,8 +178,10 @@ const signature = (s: Saved) => JSON.stringify({ ...s, t: 0, savedAt: 0, offsets
  * Loads the saved control state under a lock, catches the simulation up to now, runs `fn`, and saves the result when
  * something changed (or the saved clock got old). Every public function below goes through this.
  */
-function run<R>(fn: (st: Store, now: number) => R): Promise<R> {
+async function run<R>(fn: (st: Store, now: number) => R): Promise<R> {
+  const ov = await rangeOverrides();
   return withState<Saved, R>("gateway", (saved) => {
+    overrides = ov;
     const now = Date.now();
     const st = hydrate(saved, now);
     advance(st, now);
@@ -477,4 +483,14 @@ export function setCrop(actor: Actor, shed: string, section: string, crop: strin
 /** Lets other modules (e.g. user management) write to the shared audit log. */
 export function auditConfig(actor: Actor, target: string, action: string, outcome: AuditEntry["outcome"], detail?: string): Promise<void> {
   return run((st) => { pushAudit(st, { ts: Date.now(), user: actor.name, role: actor.role, category: "config", target, action, outcome, detail }); });
+}
+
+/** After the Crop profiles page changes a crop's ranges, refresh the alert limits of every shed that grows it. */
+export function applyCropProfiles(actor: Actor, crop: string, detail: string): Promise<void> {
+  return run((st) => {
+    for (const shed of ["aeroponic", "hydroponic"] as Shed[]) {
+      if (st.sections[shed].some((x) => (PROFILE_NAME[x.crop] ?? x.crop) === crop)) st.profiles[shed] = profileFor(st.sections[shed]);
+    }
+    pushAudit(st, { ts: Date.now(), user: actor.name, role: actor.role, category: "config", target: `crop.${crop}`, action: "edit crop profile", outcome: "ok", detail });
+  });
 }

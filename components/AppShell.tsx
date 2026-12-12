@@ -12,6 +12,7 @@ export const useRole = () => useContext(RoleCtx);
 
 const NAV = [
   { href: "/", label: "Monitoring & control", page: "monitoring" },
+  { href: "/crops", label: "Crop profiles", page: "crops" },
   { href: "/surveillance", label: "Surveillance", page: "surveillance" },
   { href: "/admin/users", label: "Users", page: "users" },
 ] as const;

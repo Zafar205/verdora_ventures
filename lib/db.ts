@@ -36,6 +36,17 @@ CREATE TABLE IF NOT EXISTS app_state (
   key text PRIMARY KEY,
   data jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS crop_profiles (
+  crop text NOT NULL,
+  stage text NOT NULL,
+  param text NOT NULL,
+  min_value double precision NOT NULL,
+  max_value double precision NOT NULL,
+  updated_by text,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (crop, stage, param),
+  CHECK (min_value < max_value)
 );`;
 
 /** Creates shared tables once per instance (cheap IF NOT EXISTS), before any query touches them. */
