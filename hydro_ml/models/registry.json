@@ -3,7 +3,7 @@
   "target": "air_temperature_c",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T20:59:13+00:00",
+  "trained_at": "2026-12-12T12:05:07+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -24,15 +24,15 @@
     }
    },
    "synthetic_v2": {
-    "model": "hist_gb",
-    "file": "air_temperature_c_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "air_temperature_c_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 43.4,
+    "validation_gain_pct": 43.3,
     "test_time_split": {
-     "mae": 0.3289,
-     "gain_vs_persistence_pct": 50.0
+     "mae": 0.3316,
+     "gain_vs_persistence_pct": 49.6
     }
    }
   },
@@ -168,7 +168,7 @@
   "target": "relative_humidity_pct",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:07:42+00:00",
+  "trained_at": "2026-12-12T12:11:54+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -189,15 +189,15 @@
     }
    },
    "synthetic_v2": {
-    "model": "hist_gb",
-    "file": "relative_humidity_pct_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "relative_humidity_pct_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 19.0,
+    "validation_gain_pct": 18.3,
     "test_time_split": {
-     "mae": 1.5655,
-     "gain_vs_persistence_pct": 28.9
+     "mae": 1.5806,
+     "gain_vs_persistence_pct": 28.2
     }
    }
   },
@@ -333,7 +333,7 @@
   "target": "co2_ppm",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:17:27+00:00",
+  "trained_at": "2026-12-12T12:19:43+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -498,7 +498,7 @@
   "target": "ppfd",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:26:00+00:00",
+  "trained_at": "2026-12-12T12:27:33+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -507,27 +507,27 @@
   "trained_on": "oldest 85% of each unit",
   "served": {
    "agc4": {
-    "model": "hist_gb",
-    "file": "ppfd_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "ppfd_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 13.4,
+    "validation_gain_pct": 12.5,
     "test_time_split": {
-     "mae": 27.3957,
-     "gain_vs_persistence_pct": 15.8
+     "mae": 25.8357,
+     "gain_vs_persistence_pct": 20.6
     }
    },
    "synthetic_v2": {
-    "model": "hist_gb",
-    "file": "ppfd_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "ppfd_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 61.6,
+    "validation_gain_pct": 59.1,
     "test_time_split": {
-     "mae": 19.8925,
-     "gain_vs_persistence_pct": 63.0
+     "mae": 20.8439,
+     "gain_vs_persistence_pct": 61.3
     }
    }
   },
@@ -663,7 +663,7 @@
   "target": "ph",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:28:43+00:00",
+  "trained_at": "2026-12-12T12:31:26+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -828,7 +828,7 @@
   "target": "ec_ms_cm",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:31:28+00:00",
+  "trained_at": "2026-12-12T12:35:12+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -837,27 +837,27 @@
   "trained_on": "oldest 85% of each unit",
   "served": {
    "agc4": {
-    "model": "hist_gb",
-    "file": "ec_ms_cm_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "ec_ms_cm_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 10.7,
+    "validation_gain_pct": 6.9,
     "test_time_split": {
-     "mae": 0.0201,
-     "gain_vs_persistence_pct": 17.7
+     "mae": 0.0199,
+     "gain_vs_persistence_pct": 18.7
     }
    },
    "synthetic_v2": {
-    "model": "hist_gb",
-    "file": "ec_ms_cm_60min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "ec_ms_cm_60min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 63
+     "max_depth": 7
     },
-    "validation_gain_pct": 23.7,
+    "validation_gain_pct": 23.2,
     "test_time_split": {
-     "mae": 0.0273,
-     "gain_vs_persistence_pct": 27.0
+     "mae": 0.0277,
+     "gain_vs_persistence_pct": 25.8
     }
    }
   },
@@ -993,7 +993,7 @@
   "target": "water_temperature_c",
   "horizon_min": 60,
   "version": "v2",
-  "trained_at": "2026-12-09T21:35:51+00:00",
+  "trained_at": "2026-12-12T12:35:55+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "synthetic_v2"
@@ -1001,15 +1001,15 @@
   "trained_on": "oldest 85% of each unit",
   "served": {
    "synthetic_v2": {
-    "model": "ridge",
-    "file": "water_temperature_c_60min_ridge_v2.joblib",
+    "model": "xgboost",
+    "file": "water_temperature_c_60min_xgboost_v2.joblib",
     "settings": {
-     "alpha": 10
+     "max_depth": 4
     },
-    "validation_gain_pct": 42.2,
+    "validation_gain_pct": 40.6,
     "test_time_split": {
-     "mae": 0.1287,
-     "gain_vs_persistence_pct": 45.2
+     "mae": 0.1298,
+     "gain_vs_persistence_pct": 44.7
     }
    }
   },
@@ -1132,7 +1132,7 @@
   "target": "air_temperature_c",
   "horizon_min": 360,
   "version": "v2",
-  "trained_at": "2026-12-09T21:41:22+00:00",
+  "trained_at": "2026-12-12T12:40:43+00:00",
   "predicts": "change from the current value; add the current value to get the forecast. persistence = no change",
   "data_sources": [
    "agc4",
@@ -1141,27 +1141,27 @@
   "trained_on": "oldest 85% of each unit",
   "served": {
    "agc4": {
-    "model": "hist_gb",
-    "file": "air_temperature_c_360min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "air_temperature_c_360min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 15
+     "max_depth": 4
     },
-    "validation_gain_pct": 49.3,
+    "validation_gain_pct": 46.9,
     "test_time_split": {
-     "mae": 1.2762,
-     "gain_vs_persistence_pct": 41.0
+     "mae": 1.2798,
+     "gain_vs_persistence_pct": 40.8
     }
    },
    "synthetic_v2": {
-    "model": "hist_gb",
-    "file": "air_temperature_c_360min_hist_gb_v2.joblib",
+    "model": "xgboost",
+    "file": "air_temperature_c_360min_xgboost_v2.joblib",
     "settings": {
-     "max_leaf_nodes": 15
+     "max_depth": 4
     },
-    "validation_gain_pct": 71.8,
+    "validation_gain_pct": 71.4,
     "test_time_split": {
-     "mae": 0.7395,
-     "gain_vs_persistence_pct": 74.7
+     "mae": 0.764,
+     "gain_vs_persistence_pct": 73.8
     }
    }
   },
