@@ -37,9 +37,25 @@ CREATE TABLE IF NOT EXISTS app_state (
   data jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS crops (
+  id text PRIMARY KEY,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 60),
+  system text NOT NULL CHECK (char_length(system) BETWEEN 1 AND 40),
+  builtin boolean NOT NULL DEFAULT false,
+  fruiting_label text NOT NULL DEFAULT 'Fruiting stage',
+  created_by text,
+  updated_by text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO crops (id,title,system,builtin,fruiting_label) VALUES
+  ('tomato','Tomato crop','Hydroponics',true,'Fruiting mature stage'),
+  ('capsicum','Capsicum','Hydroponics',true,'Fruiting stage'),
+  ('iceberg_lettuce','Ice berg lettuce','Aeroponics tower',true,'Fruiting stage')
+ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS crop_profiles (
-  crop text NOT NULL,
-  stage text NOT NULL,
+  crop text NOT NULL REFERENCES crops(id) ON DELETE CASCADE,
+  stage text NOT NULL CHECK (stage IN ('seedling','vegetative','flowering','fruiting')),
   param text NOT NULL,
   min_value double precision NOT NULL,
   max_value double precision NOT NULL,
@@ -47,7 +63,13 @@ CREATE TABLE IF NOT EXISTS crop_profiles (
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (crop, stage, param),
   CHECK (min_value < max_value)
-);`;
+);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'crop_profiles_crop_fkey') THEN
+    ALTER TABLE crop_profiles ADD CONSTRAINT crop_profiles_crop_fkey FOREIGN KEY (crop) REFERENCES crops(id) ON DELETE CASCADE;
+  END IF;
+END $$;
+`;
 
 /** Creates shared tables once per instance (cheap IF NOT EXISTS), before any query touches them. */
 export function ready(): Promise<void> {
