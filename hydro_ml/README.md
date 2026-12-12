@@ -31,7 +31,7 @@ Without `libomp` everything still runs, but training skips XGBoost and says so.
 | 3. Create the yield curves (overwrites manual edits) | `.venv/bin/python src/yield_curves.py` | `models/yield_curves.json` |
 | 4. Recommender demo | `.venv/bin/python src/demo_recommender.py` | printed setpoints and warnings |
 
-Step 1 reads the original files one folder up (the AGC4 zip, the crop sheet, the lettuce PDF and `SustainAgro_ML 2/`).
+Step 1 reads the original input files from `data/source/` (the AGC4 zip, the crop sheet, the lettuce PDF, `SustainAgro_ML 2/` and the partner and cherry-tomato CSVs), or from one folder up if `data/source/` is missing.
 
 ## Live demo
 

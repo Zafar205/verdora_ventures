@@ -4,7 +4,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-FYP = ROOT.parent                      # existing project files, read only
+SOURCE = ROOT / "data" / "source"     # copies of the original input files (kept in git)
+FYP = SOURCE if SOURCE.is_dir() else ROOT.parent   # original input files, read only
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 

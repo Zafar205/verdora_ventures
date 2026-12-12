@@ -1,0 +1,29 @@
+Crop,Growth Stage,Horizon,Forecast Time,Parameter,Predicted Value,Required Min,Required Max,Status,Recommendation
+Tomato,Fruiting,6,2026-08-18 02:00:00,air_temperature_c,23.01,22.0,29.0,Optimal,No adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,relative_humidity_pct,66.46,60.0,75.0,Optimal,No adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,ph,5.86,5.5,6.5,Optimal,No adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,ec_ms_cm,2.91,2.5,3.5,Optimal,No adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,water_temperature_c,19.44,18.0,22.0,Optimal,No adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,ppfd,0.34,400.0,650.0,Nighttime,No daylight adjustment required
+Tomato,Fruiting,6,2026-08-18 02:00:00,co2_ppm,776.5,600.0,1000.0,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,air_temperature_c,24.39,22.0,29.0,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,relative_humidity_pct,64.86,60.0,75.0,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,ph,5.91,5.5,6.5,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,ec_ms_cm,2.94,2.5,3.5,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,water_temperature_c,20.27,18.0,22.0,Optimal,No adjustment required
+Tomato,Fruiting,12,2026-08-18 08:00:00,ppfd,367.46,400.0,650.0,Below optimal,Increase light intensity
+Tomato,Fruiting,12,2026-08-18 08:00:00,co2_ppm,750.44,600.0,1000.0,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,air_temperature_c,25.33,22.0,29.0,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,relative_humidity_pct,66.03,60.0,75.0,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,ph,5.89,5.5,6.5,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,ec_ms_cm,3.03,2.5,3.5,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,water_temperature_c,20.18,18.0,22.0,Optimal,No adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,ppfd,0.58,400.0,650.0,Nighttime,No daylight adjustment required
+Tomato,Fruiting,24,2026-08-18 20:00:00,co2_ppm,827.41,600.0,1000.0,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,air_temperature_c,24.94,22.0,29.0,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,relative_humidity_pct,66.13,60.0,75.0,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,ph,5.96,5.5,6.5,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,ec_ms_cm,3.02,2.5,3.5,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,water_temperature_c,20.36,18.0,22.0,Optimal,No adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,ppfd,0.0,400.0,650.0,Nighttime,No daylight adjustment required
+Tomato,Fruiting,48,2026-08-19 20:00:00,co2_ppm,874.06,600.0,1000.0,Optimal,No adjustment required

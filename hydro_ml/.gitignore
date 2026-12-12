@@ -1,10 +1,4 @@
 .venv/
-data/
-models/*
-!models/registry.json
-!models/yield_curves.json
-!models/FEATURES_CHANGELOG.md
-models_backup_*/
 __pycache__/
 *.pyc
 .DS_Store
