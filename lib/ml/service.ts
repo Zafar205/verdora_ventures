@@ -84,14 +84,20 @@ export function replayDate(unit: string, step: number) {
 /** Offsets the dashboard's actuators add on top of the recording (fan, chiller, light). */
 export type OffsetFn = (shed: ShedId, step: number) => Partial<Record<string, number>>;
 
+/** Recorded unit per crop: a section replays its own crop's recording. */
+const CROP_UNIT: Record<string, string> = { cherry_tomato: "cherry_tomato_1", capsicum: "capsicum_1", iceberg_lettuce: "iceberg_lettuce_1" };
+export const unitForCrop = (crop: string, fallback: string) => (CROP_UNIT[crop] && data().replay[CROP_UNIT[crop]] ? CROP_UNIT[crop] : fallback);
+/** The shed's climate always comes from its own default recording, whatever crops its rows are set to. */
+export const climateUnit = (shed: ShedId) => DEFAULT_SECTIONS[shed][0].unit;
+
 function frameFor(shed: ShedId, sections: SectionCfg[], sec: SectionCfg, end: number, rows: number, offsets?: OffsetFn): Frame {
-  const climateUnit = sections[0].unit;
+  const cUnit = climateUnit(shed);
   const ts: number[] = [], cols: Record<string, number[]> = {};
   for (const c of [...CLIMATE_COLS, ...SECTION_COLS]) cols[c] = [];
   for (let s = end - rows + 1; s <= end; s++) {
     ts.push(s * STEP_MS);
     const off = offsets?.(shed, s) ?? {};
-    for (const c of CLIMATE_COLS) cols[c].push(replayValue(climateUnit, c, s) + (off[c] ?? 0));
+    for (const c of CLIMATE_COLS) cols[c].push(replayValue(cUnit, c, s) + (off[c] ?? 0));
     for (const c of SECTION_COLS) cols[c].push(replayValue(sec.unit, c, s) + (off[c] ?? 0));
   }
   for (const a of ACTUATOR_COLS) if (!cols[a]) cols[a] = new Array(rows).fill(NaN);

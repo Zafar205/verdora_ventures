@@ -29,7 +29,7 @@ import {
 import { withState } from "./db";
 import { rangeOverrides } from "./crops";
 import { can, permissionsFor } from "./rbac";
-import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, _internal, advise, replayValue, stepOf, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
+import { CROPS, DEFAULT_SECTIONS, STEP_MS as DATA_STEP_MS, _internal, advise, climateUnit, replayValue, stepOf, unitForCrop, type MlAdvice, type SectionCfg, type ShedId } from "./ml/service";
 import { LOCAL_OFFSET_MIN, PROFILE_NAME } from "./ml/features";
 import { LIGHT_HOURS } from "./ml/recommender";
 import { planIrrigation, type IrrigationPlan } from "./ml/irrigation";
@@ -75,7 +75,12 @@ interface Saved {
   seq: number;
   sections: Record<Shed, SectionCfg[]>;
   offsets: Record<Shed, Record<string, number>>;
+  /** Actuator offsets per 5-minute data step, for the ML window (one day). Older saves don't have it. */
+  offsetLog?: Record<Shed, [number, Record<string, number>][]>;
 }
+
+/** Data steps of actuator history kept: the ML layer reads one day (289 steps) of readings. */
+const OFFSET_LOG_STEPS = 300;
 
 /** Longest gap we replay after idle time (83 min); older history is simply skipped. */
 const MAX_CATCHUP = 1000;
@@ -132,8 +137,9 @@ function defaultProfiles(sections: Record<Shed, SectionCfg[]>): Profiles {
 }
 
 /** Recorded value for a shed metric at time t, interpolated between the 5-minute rows. */
-function recorded(sections: SectionCfg[], m: MetricId, t: number) {
-  const unit = sections[0].unit; // climate and root zone of the first section, as the ML layer uses
+function recorded(shed: Shed, sections: SectionCfg[], m: MetricId, t: number) {
+  // Climate is the shed's own recording; the root zone is the first section's (its crop's recording), as the ML layer uses.
+  const unit = ROOT_METRICS.includes(m) ? sections[0].unit : climateUnit(shed);
   const step = stepOf(t), frac = (t - step * DATA_STEP_MS) / DATA_STEP_MS;
   const a = replayValue(unit, COL[m], step), b = replayValue(unit, COL[m], step + 1);
   return a + (b - a) * frac;
@@ -157,8 +163,13 @@ function hydrate(saved: Saved | null, now: number): Store {
     seq: saved?.seq ?? 1,
     sections,
     offsets: saved ? structuredClone(saved.offsets) : { aeroponic: {}, hydroponic: {} },
-    offsetLog: { aeroponic: new Map(), hydroponic: new Map() },
+    offsetLog: {
+      aeroponic: new Map(saved?.offsetLog?.aeroponic ?? []),
+      hydroponic: new Map(saved?.offsetLog?.hydroponic ?? []),
+    },
   };
+  // Each section replays its own crop's recording (older saves kept the default row's recording after a crop change).
+  for (const sh of ["aeroponic", "hydroponic"] as Shed[]) for (const sec of st.sections[sh]) sec.unit = unitForCrop(sec.crop, sec.unit);
   // Rebuild the last 30 minutes quietly (no rules, no alerts, no audit) with the saved actuator states, so charts
   // and the ML window are populated; then continue for real from where the saved state left off.
   const startT = saved ? Math.max(saved.t, now - MAX_CATCHUP * STEP_MS) : now;
@@ -171,9 +182,17 @@ function hydrate(saved: Saved | null, now: number): Store {
 const toSaved = (st: Store): Saved => ({
   t: st.t, boot: st.boot, savedAt: Date.now(), mode: st.mode, actuators: st.actuators, commands: st.commands,
   alerts: [...st.alerts.values()], audit: st.audit, profiles: st.profiles, seq: st.seq, sections: st.sections, offsets: st.offsets,
+  offsetLog: { aeroponic: [...st.offsetLog.aeroponic], hydroponic: [...st.offsetLog.hydroponic] },
 });
-/** Everything except the fast-moving clock and decaying offsets: a change here must be written back. */
-const signature = (s: Saved) => JSON.stringify({ ...s, t: 0, savedAt: 0, offsets: 0 });
+/** Everything except the fast-moving clock, the decaying offsets and their log: a change here must be written back. */
+const signature = (s: Saved) => JSON.stringify({ ...s, t: 0, savedAt: 0, offsets: 0, offsetLog: 0 });
+
+/** Rounded, non-zero offsets only, so a day of history stays small in the saved state. */
+function compactOffsets(o: Record<string, number>) {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
+  return out;
+}
 
 /**
  * Loads the saved control state under a lock, catches the simulation up to now, runs `fn`, and saves the result when
@@ -217,10 +236,15 @@ function step(st: Store, t: number, quiet = false) {
     }
     o.ppfd = lamp ? LAMP_PPFD : 0; // the LED bar adds ~120 µmol/m²/s
     const log = st.offsetLog[node.shed];
-    log.set(stepOf(t), { ...o });
-    if (log.size > 320) log.delete(log.keys().next().value!);
+    // The quiet rebuild shows each past step with the actuator effect that was logged for it, so the station charts,
+    // the ML chart and the forecaster's inputs all see the same history. Only live steps write the log.
+    const eff = quiet ? (log.get(stepOf(t)) ?? o) : o;
+    if (!quiet) {
+      log.set(stepOf(t), compactOffsets(o));
+      while (log.size > OFFSET_LOG_STEPS) log.delete(log.keys().next().value!);
+    }
 
-    for (const mt of METRICS) v[mt.id] = recorded(st.sections[node.shed], mt.id, t) + (o[COL[mt.id]] ?? 0);
+    for (const mt of METRICS) v[mt.id] = recorded(node.shed, st.sections[node.shed], mt.id, t) + (eff[COL[mt.id]] ?? 0);
 
     // Sensing + validity check (what the node does before publishing).
     for (const mt of METRICS) {
@@ -304,11 +328,13 @@ const mlMemo = new Map<string, MlTargets | null>();
 
 function offsetsFor(st: Store) {
   return (s: ShedId, step: number) => {
-    const o = st.offsetLog[s].get(step);
-    if (!o) return {};
-    const out: Record<string, number> = {};
-    for (const [k, v] of Object.entries(o)) if (Math.abs(v) > 0.005) out[k] = Number(v.toFixed(3));
-    return out;
+    const log = st.offsetLog[s];
+    const hit = log.get(step);
+    if (hit) return hit;
+    // Before the log starts (e.g. right after an upgrade) assume the earliest known actuator effect, rather than
+    // dropping back to the bare recording, which would draw a cliff in the charts.
+    const first = log.keys().next();
+    return first.done || step > first.value ? {} : log.get(first.value)!;
   };
 }
 
@@ -607,6 +633,7 @@ export function setCrop(actor: Actor, shed: string, section: string, crop: strin
     if (!sec) return { ok: false, status: 404, error: "Unknown shed or section" };
     if (!CROPS[crop]?.stages.includes(stage)) return { ok: false, status: 422, error: "Unknown crop or stage" };
     sec.crop = crop; sec.stage = stage;
+    sec.unit = unitForCrop(crop, sec.unit); // replay this crop's own recording from now on
     st.profiles[shed as Shed] = profileFor(secs);
     pushAudit(st, { ts: Date.now(), user, role, category: "config", target, action: "change crop", outcome: "ok", detail: `${CROPS[crop].label}, ${stage}` });
     return { ok: true };
