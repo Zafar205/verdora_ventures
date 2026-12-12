@@ -122,12 +122,12 @@ page; that path is disabled in production builds.
 
 ## Authentication & roles
 
-Sign-up, login, forgot/reset password, change password and role-based access, all enforced on the server.
+Sign-up, login, change password (from the Account page) and role-based access, all enforced on the server.
 
 - **Users** live in PostgreSQL (`DATABASE_URL`; tables are created on first start).
   In development, leave it unset and users go to a local file, `.data/auth.json` (git-ignored).
 - **Sessions** are random tokens in an `HttpOnly`, `SameSite=Lax` cookie; only a SHA-256 hash is stored, so a
-  database leak can't be replayed. Role or status changes and password resets take effect on the next request.
+  database leak can't be replayed. Role or status changes and password changes take effect on the next request.
 - **Passwords** use scrypt (Node built-in); minimum 10 characters with letters and numbers.
 - **First admin:** set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` for the first start, then remove the
   password. A dev admin is already in the git-ignored `.env.local`.
@@ -135,10 +135,9 @@ Sign-up, login, forgot/reset password, change password and role-based access, al
   Nobody picks their own role; admins assign roles at **Users** (`/admin/users`).
 - **Access:** every API route calls `authorize()` (`lib/http.ts`); pages call `requirePage()`. `proxy.ts` only does an
   optimistic redirect to `/login`. Which pages a role sees is `PORTAL` in `lib/rbac.ts`; which actions it can do is `MATRIX`.
-- **Brute force:** 8 failed logins per account per 15 minutes; sign-up and reset requests are throttled too.
+- **Brute force:** 8 failed logins per account per 15 minutes; sign-up requests are throttled too.
   Counters are stored in the database, so they hold across serverless instances.
-- **Password reset email:** set `SMTP_*` (AWS SES SMTP credentials work) and `APP_URL`. Without SMTP, links print to the
-  server log in development only.
+- **Forgotten passwords:** there is no email reset. Users change their password on the Account page; an admin who needs to lock someone out can disable or delete the account on the Users page.
 
 ### Deploying on EC2 with RDS (recommended for this project)
 
@@ -176,10 +175,8 @@ DATABASE_URL=postgres://postgres:YOUR_RDS_PASSWORD@verdora-database.cn6ww4geebgp
 DATABASE_CA_FILE=/home/ec2-user/global-bundle.pem
 BOOTSTRAP_ADMIN_EMAIL=you@example.com
 BOOTSTRAP_ADMIN_PASSWORD=a-long-passphrase-with-1-number
-APP_URL=https://YOUR.DOMAIN
 TRUST_PROXY=true
 SURVEILLANCE_TOKEN=a-long-random-string
-# SMTP_* for password-reset emails (AWS SES SMTP credentials work), see .env.example
 ```
 
 Don't add `?sslmode=...` to `DATABASE_URL` when using `DATABASE_CA_FILE`: the URL setting would override the certificate
@@ -204,17 +201,14 @@ memory and a read-only disk. Without `DATABASE_URL` the app refuses to start in 
 3. **Set environment variables** (Project → Settings → Environment Variables), see `.env.example`:
    - `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`: creates the first admin on first start. Deploy, sign
      in, then **delete the password variable** and redeploy.
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: needed for password-reset emails
-     (AWS SES SMTP credentials work). Without SMTP, reset emails are not sent in production.
    - `SURVEILLANCE_TOKEN`: shared secret for your CV service's `x-cv-token` header.
-   - Optional: `SIGNUP_MODE`, `APP_URL` (custom domain; otherwise the Vercel URL is used).
 4. **Deploy.** Tables are created on first request. HTTPS and Secure cookies are automatic.
 
 Things worth knowing on Vercel:
 
 - The simulated gateway is rebuilt from the saved control state on each request (about 30 ms), so every user sees the
   same actuators, commands and audit log. Real gateway data later replaces it (see "Going live").
-- Passwords reset and sign-in limits are stored in the database, so they hold across instances.
+- Sign-in limits are stored in the database, so they hold across instances.
 - Stay on Neon's free tier? It sleeps when idle, so the first request after a quiet period can take a second or two.
 - Preview deployments get their own URL and share whatever `DATABASE_URL` you give them. Point previews at a separate
   Neon branch/database if you don't want test sign-ups in production data.

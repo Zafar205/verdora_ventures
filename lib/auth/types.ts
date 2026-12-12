@@ -34,9 +34,6 @@ export interface AuthStore {
   deleteSession(tokenHash: string): Promise<void>;
   deleteUserSessions(userId: string): Promise<void>;
 
-  createReset(userId: string, tokenHash: string, expiresAt: number): Promise<void>;
-  /** Single-use: returns the user id once, then null. */
-  consumeReset(tokenHash: string): Promise<string | null>;
   /** Shared rate-limit counters (must survive across serverless instances). */
   rateCount(key: string, windowMs: number): Promise<number>;
   rateAdd(key: string): Promise<void>;

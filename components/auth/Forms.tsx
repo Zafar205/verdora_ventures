@@ -67,7 +67,6 @@ export function LoginForm({ next }: { next: string }) {
       <Alert error={error} />
       <Field label="Email"><input id="email" name="email" type="email" required autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></Field>
       <PasswordInput id="password" label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
-      <div className="text-right text-sm"><Link href="/forgot-password" className="text-accent hover:underline">Forgot password?</Link></div>
       <Submit busy={busy}>Sign in</Submit>
     </form>
   );
@@ -99,59 +98,6 @@ export function SignupForm() {
       <Field label="Email"><input name="email" type="email" required autoComplete="email" value={f.email} onChange={(e) => set("email")(e.target.value)} className={input} /></Field>
       <PasswordInput id="password" label="Password" autoComplete="new-password" value={f.password} onChange={set("password")} hint="At least 10 characters, with letters and numbers." />
       <Submit busy={busy}>Create account</Submit>
-    </form>
-  );
-}
-
-export function ForgotForm() {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); setError(null);
-    const r = await post("/api/auth/forgot", { email }).catch(() => null);
-    if (r?.ok) setDone(r.data.message ?? "Check your email.");
-    else setError(r ? r.data.error ?? "Request failed" : "Cannot reach the server");
-    setBusy(false);
-  }
-
-  if (done) return <div className="space-y-4"><Notice text={done} /><Link href="/login" className="block text-center text-sm text-accent hover:underline">Back to sign in</Link></div>;
-  return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Alert error={error} />
-      <Field label="Email"><input name="email" type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></Field>
-      <Submit busy={busy}>Send reset link</Submit>
-    </form>
-  );
-}
-
-export function ResetForm({ token }: { token: string }) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (password !== confirm) { setError("Passwords don't match"); return; }
-    setBusy(true); setError(null);
-    const r = await post("/api/auth/reset", { token, password }).catch(() => null);
-    if (r?.ok) setDone(true);
-    else setError(r ? r.data.error ?? "Reset failed" : "Cannot reach the server");
-    setBusy(false);
-  }
-
-  if (done) return <div className="space-y-4"><Notice text="Password updated. You've been signed out everywhere." /><Link href="/login" className="block rounded-full bg-accent px-4 py-2.5 text-center font-semibold text-bg">Sign in</Link></div>;
-  return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Alert error={error} />
-      <PasswordInput id="password" label="New password" autoComplete="new-password" value={password} onChange={setPassword} hint="At least 10 characters, with letters and numbers." />
-      <PasswordInput id="confirm" label="Confirm new password" autoComplete="new-password" value={confirm} onChange={setConfirm} />
-      <Submit busy={busy}>Set new password</Submit>
     </form>
   );
 }

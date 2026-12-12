@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 // Optimistic check only: no session cookie → go to /login. The real check (database lookup, role) happens in
 // each page via requirePage() and in each API route via authorize(), so a forged cookie gets nothing.
-const PUBLIC = ["/login", "/signup", "/forgot-password", "/reset-password"];
+const PUBLIC = ["/login", "/signup"];
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
